@@ -404,8 +404,18 @@ body.has-float .toast { bottom: 80px; }
 /* Reseñas: portada, nota en cada tarjeta y formulario (resena.html) */
 .reviews { margin-top: 40px; }
 .reviews-note { margin: -4px 0 12px; }
-.reviews-avg { font-size: 1.05rem; margin: 0 0 16px; }
+.reviews-avg { font-size: 1.05rem; margin: 0 0 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .reviews-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-bottom: 12px; }
+/* Móvil: las reseñas en una fila que se desliza en horizontal (como las ediciones del Heavy Bolt). */
+@media (max-width: 639px) {
+  .reviews-avg { margin-bottom: 10px; }
+  .reviews-grid {
+    display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px;
+    margin: 0 -16px 12px; padding: 0 16px 8px; scrollbar-width: none; overscroll-behavior-x: contain; align-items: flex-start;
+  }
+  .reviews-grid::-webkit-scrollbar { display: none; }
+  .reviews-grid > .review { flex: 0 0 86%; scroll-snap-align: start; }
+}
 .review { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--surface); display: grid; gap: 8px; align-content: start; }
 .review-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .review-who { margin: 0; color: var(--muted); font-size: .9rem; }

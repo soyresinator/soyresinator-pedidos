@@ -75,8 +75,10 @@ function pintarResenas() {
   if (!r || !r.resenas || !r.resenas.length) { box.hidden = true; return; }
   const media = String(r.total.media).replace('.', C.locale().startsWith('en') ? '.' : ',');
   document.getElementById('rev-media').innerHTML =
-    `<span class="stars-ro" aria-hidden="true">${estrellasTxt(Math.round(r.total.media))}</span> ` +
-    C.esc(C.t(r.total.n === 1 ? 'rev.media_total_1' : 'rev.media_total', { media, n: r.total.n }));
+    `<span><span class="stars-ro" aria-hidden="true">${estrellasTxt(Math.round(r.total.media))}</span> ` +
+    C.esc(C.t(r.total.n === 1 ? 'rev.media_total_1' : 'rev.media_total', { media, n: r.total.n })) + '</span>' +
+    // en móvil van en una fila deslizable: se avisa si hay más de una
+    (Math.min(12, r.resenas.length) > 1 ? `<span class="fila-hint" aria-hidden="true">${C.esc(C.t('fila.desliza'))}</span>` : '');
   const nombreProd = pid => (state.cat.productos.find(p => p.id === pid) || {}).nombre || '';
   document.getElementById('rev-lista').innerHTML = r.resenas.slice(0, 12).map(x => `
     <article class="review">
