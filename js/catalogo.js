@@ -186,13 +186,17 @@ function render() {
 
   const tax = taxLabel();
   paintPriceNote();   // la nota de moneda depende del cambio, que llega con la config del servidor
-  box.innerHTML = state.cat.colecciones.map(col => {
+  const cols = state.cat.colecciones.filter(col => state.cat.productos.some(p => p.coleccion === col.id));
+  const nombreCol = col => col.etiqueta ? C.t(col.etiqueta) : col.nombre;
+  // Índice para saltar a cada colección (en móvil el catálogo es largo).
+  const nav = `<nav class="col-nav" aria-label="${C.esc(C.t('cat.ir_a'))}">${cols.map(col =>
+    `<a href="#col-${col.id}">${C.esc(nombreCol(col))}</a>`).join('')}</nav>`;
+  box.innerHTML = nav + cols.map(col => {
     const prods = state.cat.productos.filter(p => p.coleccion === col.id);
-    if (!prods.length) return '';
     return `
       <section class="collection" aria-labelledby="col-${col.id}">
-        <h3 class="collection-title" id="col-${col.id}">${C.esc(col.etiqueta ? C.t(col.etiqueta) : col.nombre)}</h3>
-        <div class="grid">${prods.map(p => card(p, tax)).join('')}</div>
+        <h3 class="collection-title" id="col-${col.id}">${C.esc(nombreCol(col))}</h3>
+        <div class="grid">${filas(prods, tax)}</div>
       </section>`;
   }).join('');
 
@@ -201,6 +205,28 @@ function render() {
   });
   box.querySelectorAll('.media').forEach(carrusel);
   box.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => add(b.dataset.add)));
+  box.querySelectorAll('details.card-more').forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) C.ev('detalles', { pid: (d.closest('article.card') || { id: 'p-' }).id.slice(2) });
+  }));
+  box.querySelectorAll('.col-nav a').forEach(a => a.addEventListener('click', () => C.ev('ir_coleccion', { col: a.hash.slice(5) })));
+}
+
+/** Productos seguidos con el mismo "fila" (p. ej. las ediciones del Heavy Bolt) van juntos:
+ *  en móvil, en una fila que se desliza en horizontal; en pantallas anchas, en la rejilla normal. */
+function filas(prods, tax) {
+  let html = '', i = 0;
+  while (i < prods.length) {
+    const f = prods[i].fila;
+    if (!f) { html += card(prods[i++], tax); continue; }
+    const g = [];
+    while (i < prods.length && prods[i].fila === f) g.push(prods[i++]);
+    html += `
+      <div class="fila" role="group" aria-labelledby="fila-${f}">
+        <p class="fila-head"><span class="fila-title" id="fila-${f}">${C.esc(C.t('fila.' + f))} · ${g.length}</span><span class="fila-hint" aria-hidden="true">${C.esc(C.t('fila.desliza'))}</span></p>
+        <div class="fila-track">${g.map(p => card(p, tax)).join('')}</div>
+      </div>`;
+  }
+  return html;
 }
 
 function card(p, tax) {
@@ -224,12 +250,8 @@ function card(p, tax) {
   }))}</p>`;
   const extras = (p.extras || []).length
     ? `<p class="extras-line">${C.esc(C.t('cat.extras', { precio: C.money(Math.min(...p.extras.map(e => e.pvp))) }))}</p>` : '';
-  // Área privada: tres líneas justo antes del botón (sin manual de montaje, la tercera no lo menciona).
-  const area = `<ul class="area-lines">
-          <li>${C.esc(C.t('cat.area_1'))}</li>
-          <li>${C.esc(C.t('cat.area_2'))}</li>
-          <li>${C.esc(C.t(p.sin_manual ? 'cat.area_3_sin' : 'cat.area_3'))}</li>
-        </ul>`;
+  // Área privada: una línea justo antes del botón (sin manual de montaje, no lo menciona).
+  const area = `<p class="area-line">${C.esc(C.t(p.sin_manual ? 'cat.area_corta_sin' : 'cat.area_corta'))}</p>`;
   const action = state.abiertos
     ? `<button class="btn btn-primary btn-block" type="button" data-add="${p.id}" aria-label="${C.esc(C.t('cat.anadir') + ': ' + p.nombre)}">${C.esc(C.t('cat.anadir'))}</button>`
     : `<p class="closed-inline">${C.esc(C.t('cerrado.texto'))}</p>`;
@@ -254,20 +276,25 @@ function card(p, tax) {
         <h4>${C.esc(p.nombre)}</h4>
         ${notaProducto(p.id)}
         ${p.compatible ? `<p class="compat-line">${C.esc(C.t(p.compatible))}</p>` : ''}
-        ${C.hasKey('desc.' + p.id) ? `<p class="card-desc">${C.esc(C.t('desc.' + p.id))}</p>` : ''}
         <div class="price-row">
           <span class="price">${C.esc(C.money(p.pvp))}</span>
           ${C.otraMoneda(p.pvp, C.loadCart().pais) ? `<span class="price-alt">${C.esc(C.otraMoneda(p.pvp, C.loadCart().pais))}</span>` : ''}
           ${tax ? `<span class="tax">${C.esc(tax)}</span>` : ''}
         </div>
-        <div>
-          <p class="sr-only">${C.esc(C.t('cat.incluye'))}</p>
-          <ul class="includes">${includes}</ul>
-        </div>
-        ${p.accesorio ? '' : `<p class="nf-line">${C.esc(C.t('aviso.nf_corto'))} · <a href="faq.html#no-funcional">${C.esc(C.t('aviso.mas'))}</a></p>`}
         ${plazo}
         ${colors}
-        ${extras}
+        <details class="card-more">
+          <summary>${C.esc(C.t('cat.detalles'))}</summary>
+          <div class="card-more-body">
+            ${C.hasKey('desc.' + p.id) ? `<p class="card-desc">${C.esc(C.t('desc.' + p.id))}</p>` : ''}
+            <div>
+              <p class="sr-only">${C.esc(C.t('cat.incluye'))}</p>
+              <ul class="includes">${includes}</ul>
+            </div>
+            ${extras}
+            ${p.accesorio ? '' : `<p class="nf-line">${C.esc(C.t('aviso.nf_corto'))} · <a href="faq.html#no-funcional">${C.esc(C.t('aviso.mas'))}</a></p>`}
+          </div>
+        </details>
         ${area}
         <div class="card-actions">${action}</div>
       </div>
