@@ -148,6 +148,43 @@ img { max-width: 100%; display: block; }
     linear-gradient(var(--bg-2), var(--bg));
   border-bottom: 1px solid var(--line);
 }
+/* Carrusel de la portada. En móvil, a todo el ancho y pegado a la cabecera.
+   Cada diapositiva: la foto limpia (16:9) y debajo una franja con el nombre y «Personalizar y pedir». */
+.pc { --pc-bar: 52px; position: relative; margin: -24px -16px 18px; background: var(--surface); overflow: hidden; border-bottom: 1px solid var(--line); }
+.pc-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pc-track::-webkit-scrollbar { display: none; }
+.pc-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.pc-link { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.pc-link:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: -3px; }
+.pc-slide img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; transform: scale(1); transition: transform 4.5s ease-out; }
+.pc-slide.on img { transform: scale(1.07); }
+.pc-bar { height: var(--pc-bar); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 0 16px; }
+.pc-name {
+  min-width: 0; font: 700 1.2rem/1.05 "Saira Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--gold);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* «Personalizar y pedir»: añade la réplica y abre el pedido */
+.pc-custom {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 10px 0 12px;
+  border: 1px solid var(--gold); border-radius: 17px; background: transparent; color: var(--gold-hi);
+  font: 600 .8rem/1 "IBM Plex Sans", sans-serif; cursor: pointer; white-space: nowrap;
+}
+.pc-custom::after { content: "›"; font-size: 1.1rem; line-height: 1; margin-top: -2px; }
+.pc-custom:hover { background: var(--gold); color: var(--on-gold); }
+.pc-custom:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+/* flechas y puntos, centrados en la foto (no en la franja) */
+.pc .slide-btn { top: calc((100% - var(--pc-bar)) / 2); }
+.pc-dots { position: absolute; bottom: calc(var(--pc-bar) + 7px); left: 50%; transform: translateX(-50%); z-index: 2; display: flex; gap: 5px; }
+.pc-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+.pc-dots span.on { background: #e7c27a; }
+@media (min-width: 640px) { .pc { margin: 0 0 20px; border-radius: 10px; border: 1px solid var(--line); } }
+/* Pantallas anchas: textos a la izquierda y carrusel a la derecha */
+@media (min-width: 900px) {
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 40px; align-items: start; }
+  .hero .wrap > * { grid-column: 1; }
+  .hero .wrap > .pc { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+  .hero .wrap > .how { grid-column: 1 / -1; }
+}
 .kicker { text-transform: uppercase; color: var(--muted); font-size: .85rem; font-weight: 600; letter-spacing: .18em; margin: 0 0 8px; }
 .hero h1 { font-size: clamp(1.6rem, 6.6vw, 3rem); text-transform: uppercase; margin: 0 0 10px; }
 .lead { font-size: 1.1rem; color: var(--text); max-width: 56ch; margin: 0 0 24px; }

@@ -30,6 +30,8 @@
     { "id": "the-far-horizon", "nombre": "The Far Horizon" },
     { "id": "accesorios", "nombre": "Accessories", "etiqueta": "acc.titulo" }
   ],
+  "portada_nota": "Carrusel de la portada, orden elegido por el usuario el 29/11/2026: rifles Trench y Trooper, ediciones del Heavy Bolt (Sanguine, Wolf, Black Crusaders, Ultra-sea, Ember Drakes), Heavy Bolt, pistolas y el resto (estos dos grupos por ventas en RES · Pedidos, LINEAS). La primera lleva la etiqueta «Más vendida» (Trench Las Rifle: 18, empatada con la Founders Bolt).",
+  "portada": ["trench-las-rifle", "trooper-las-rifle", "heavy-bolt-sanguine", "heavy-bolt-wolf", "heavy-bolt-blackcrusaders", "heavy-bolt-ultrasea", "heavy-bolt-emberdrakes", "heavy-bolt", "founders-bolt-pistol", "heavybolt-pistol", "las-pistol", "founders-bolt", "renegade-bolt", "founders-bolt-wolf", "pulse-carabine", "pulse-long-shot", "plague-bolt"],
   "productos": [
     {
       "id": "heavy-bolt",

@@ -33,6 +33,7 @@ async function main() {
 
   C.applyI18n();
   C.setupChrome(state.cfg);
+  portada();
   setupCountry();
   render();
   P.initPedido(state);
@@ -52,6 +53,59 @@ async function main() {
     P.onRemote();
   }
   await resenasP;
+}
+
+/* ---------- Carrusel de la portada ----------
+ * Las diapositivas las escribe tools/prerender.py (catalog.json "portada", de más a menos vendida).
+ * Aquí: puntos, flechas, zoom lento de la foto visible y avance solo cada 4 s.
+ * Se para al tocarlo, al pasar el ratón o con el foco dentro, y no se mueve solo con "reducir movimiento". */
+function portada() {
+  const box = document.getElementById('portada');
+  const track = box && box.querySelector('.pc-track');
+  if (!track || !track.children.length) return;
+  const slides = [...track.children];
+  const dots = box.querySelector('.pc-dots');
+  dots.innerHTML = '<span></span>'.repeat(slides.length);
+  const actual = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const ir = (i, suave = true) => track.scrollTo({ left: i * track.clientWidth, behavior: suave ? 'smooth' : 'auto' });
+  let idx = 0;
+  const pintar = () => {
+    idx = actual();
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === idx));
+    slides.forEach((s, k) => s.classList.toggle('on', k === idx));   // la foto visible hace un zoom lento
+  };
+  track.addEventListener('scroll', pintar, { passive: true });
+  pintar();
+  // al cambiar el ancho (girar el móvil, redimensionar), volver a cuadrar la diapositiva que se veía
+  new ResizeObserver(() => { const i = idx; ir(i, false); }).observe(track);
+  box.querySelectorAll('.slide-btn').forEach(b => b.addEventListener('click', () => {
+    ir((actual() + Number(b.dataset.dir) + slides.length) % slides.length);
+  }));
+  track.addEventListener('click', e => {
+    const s = e.target.closest('.pc-slide');
+    if (!s) return;
+    const pos = slides.indexOf(s) + 1;
+    const b = e.target.closest('[data-custom]');
+    if (b) { C.ev('portada_custom', { pid: s.dataset.pid, pos }); personalizar(b.dataset.custom); return; }
+    if (e.target.closest('.pc-link')) C.ev('portada', { pid: s.dataset.pid, pos });
+  });
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let pausa = false, reanudar = null;
+  const parar = () => { pausa = true; clearTimeout(reanudar); };
+  const seguir = (ms) => { clearTimeout(reanudar); reanudar = setTimeout(() => { pausa = false; }, ms); };
+  // Solo se para cuando el cliente lo toca o lo maneja con el teclado (pasar el ratón por encima no lo para).
+  box.addEventListener('pointerdown', parar);
+  box.addEventListener('pointerup', () => seguir(6000));
+  box.addEventListener('pointercancel', () => seguir(6000));
+  box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) parar(); });
+  box.addEventListener('focusout', () => seguir(4000));
+  setInterval(() => {
+    // quieto si está parado, la pestaña no se ve o estamos en la vista del pedido
+    if (pausa || document.hidden || !box.offsetParent) return;
+    const sig = (actual() + 1) % slides.length;
+    ir(sig, sig !== 0);
+  }, 4000);
 }
 
 /* ---------- Reseñas aprobadas ---------- */
@@ -339,6 +393,20 @@ function notaProducto(pid) {
   if (!m || !m.n) return '';
   const media = String(m.media).replace('.', C.locale().startsWith('en') ? '.' : ',');
   return `<p class="rating-line"><a href="#resenas" aria-label="${C.esc(C.t(m.n === 1 ? 'rev.media_aria_1' : 'rev.media_aria', { media, n: m.n }))}"><span aria-hidden="true">★ ${C.esc(media)} (${m.n})</span></a></p>`;
+}
+
+/** «Personalizar» del carrusel: añade la réplica y abre el pedido en esa unidad (colores y extras).
+ *  Con la forja cerrada no se puede pedir: lleva a su ficha. */
+function personalizar(pid) {
+  if (!state.abiertos || !state.cat.productos.some(p => p.id === pid)) { location.hash = '#p-' + pid; return; }
+  add(pid);
+  const uid = C.loadCart().items.slice(-1)[0].uid;
+  window.addEventListener('hashchange', () => requestAnimationFrame(() => {
+    const h = document.getElementById('u-' + uid);
+    // desplazar a la unidad entera (con su foto), no solo a su título
+    if (h) { (h.closest('.unit') || h).scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
+  }), { once: true });
+  location.hash = '#pedido';
 }
 
 function add(pid) {
