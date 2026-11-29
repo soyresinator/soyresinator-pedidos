@@ -120,10 +120,10 @@
           "grupo": "principal",
           "etiqueta": "parte.color_principal",
           "gramos": 754,
-          "de_serie": "amarillo",
-          "opciones": ["amarillo", "azul-apagado", "azul-marino"],
+          "de_serie": "azul-apagado",
+          "opciones": ["azul-apagado", "amarillo", "azul-marino"],
           "placas": [8, 9],
-          "filamento_serie": "FIL-PLAM-LEMONYELLOW"
+          "filamento_serie": "FIL-PANCHROMA-MATTE-MUTEDBLUE"
         },
         {
           "grupo": "metalicos",
