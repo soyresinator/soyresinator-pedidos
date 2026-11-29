@@ -297,6 +297,12 @@ img { max-width: 100%; display: block; }
 .dots { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 6px; }
 .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); }
 .card-actions { margin-top: auto; padding-top: 6px; }
+/* Área privada: tres líneas pegadas al botón (abajo de la tarjeta, como él). */
+.area-lines { margin: auto 0 0; padding: 10px 0 0; list-style: none; display: grid; gap: 3px; font-size: .9rem; color: var(--text); border-top: 1px solid var(--line); }
+.area-lines li { display: flex; gap: 8px; align-items: baseline; }
+.area-lines li::before { content: "✓"; color: var(--gold); font-weight: 700; flex: none; }
+.area-lines + .card-actions { margin-top: 0; }
+.conf-area { margin: 0 0 14px; max-width: 60ch; }
 .closed-inline { font-size: .95rem; color: var(--muted); margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 6px; }
 
 /* Pie */

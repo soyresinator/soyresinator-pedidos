@@ -1,6 +1,8 @@
 // Soy Resinator · "Mi pedido" (pedido.html)
 // El ID puede venir en la URL (?id=SR-XXXXXX). El email nunca: se escribe y se envía por POST.
-import * as C from './core.js?v=20261123';
+// Enlace directo del correo y de la confirmación: ?id=SR-XXXXXX&k=<clave firmada por el servidor>. Con la clave
+// el área privada se abre sin escribir el email; la clave se quita de la barra de direcciones nada más leerla.
+import * as C from './core.js?v=20261129';
 
 const $ = id => document.getElementById(id);
 const RE_ID = /^SR-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
@@ -10,6 +12,8 @@ const PASOS = ['recibido', 'pendiente_pago', 'en_produccion', 'listo', 'enviado'
 let cfg = null;
 let ultimo = null; // última respuesta, para repintar al cambiar de idioma
 let consultando = false;
+let clave = null;  // { id, k } del enlace directo
+const RE_CLAVE = /^[0-9a-f]{24}$/;
 
 async function main() {
   const [c] = await Promise.all([C.loadJSON('data/config.json'), C.initI18n()]);
@@ -17,13 +21,21 @@ async function main() {
   C.applyI18n();
   C.setupChrome(cfg);
 
-  const id = new URLSearchParams(location.search).get('id');
-  if (id && RE_ID.test(id.trim().toUpperCase())) $('s-id').value = id.trim().toUpperCase();
-  ($('s-id').value ? $('s-email') : $('s-id')).focus();
+  const qs = new URLSearchParams(location.search);
+  const id = (qs.get('id') || '').trim().toUpperCase();
+  const k = (qs.get('k') || '').trim().toLowerCase();
+  if (RE_ID.test(id)) $('s-id').value = id;
+  if (RE_ID.test(id) && RE_CLAVE.test(k)) {
+    clave = { id, k };
+    history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id) + location.hash);
+  }
 
   $('seg-form').addEventListener('submit', consultar);
   ['s-id', 's-email'].forEach(x => $(x).addEventListener('input', () => setErr(x, '')));
   document.addEventListener('sr:lang', () => { if (ultimo) pintar(ultimo); });
+
+  if (clave) consultar();
+  else ($('s-id').value ? $('s-email') : $('s-id')).focus();
 }
 
 function setErr(id, key) {
@@ -38,16 +50,18 @@ function error(key) {
 }
 
 async function consultar(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
   if (consultando) return;
   $('seg-error').hidden = true;
 
   const id = $('s-id').value.trim().toUpperCase();
   const email = $('s-email').value.trim();
   $('s-id').value = id;
+  // Con la clave del enlace directo no hace falta el email (mientras no cambien el ID).
+  const conClave = !email && clave && clave.id === id;
   let mal = false;
   if (!RE_ID.test(id)) { setErr('s-id', 'seg.id_invalido'); mal = true; }
-  if (!RE_EMAIL.test(email)) { setErr('s-email', 'err.email'); mal = true; }
+  if (!conClave && !RE_EMAIL.test(email)) { setErr('s-email', 'err.email'); mal = true; }
   if (mal) return;
   if (!cfg.api_url) { error('seg.sin_api'); return; }
 
@@ -63,7 +77,7 @@ async function consultar(e) {
       const r = await fetch(cfg.api_url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ accion: 'estado', id, email }),
+        body: JSON.stringify(conClave ? { accion: 'estado', id, k: clave.k } : { accion: 'estado', id, email }),
         signal: ctl.signal
       });
       res = await r.json();

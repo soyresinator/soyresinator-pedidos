@@ -170,6 +170,78 @@
       ]
     },
     {
+      "id": "heavy-bolt-emberdrakes",
+      "nombre": "Heavy Bolt Ember Drakes",
+      "modelo": "bolter-primaris-ed",
+      "id_replica": "BOLTER-PRIMARIS-ED",
+      "coleccion": "iron-crusade",
+      "pvp": 250,
+      "especial": true,
+      "incluye": ["inc.kit", "inc.balas4"],
+      "horas": 66.0,
+      "volumen": 3,
+      "extras": [
+        { "tipo": "bala", "id_replica": "BALAS-X4", "pvp": 3, "horas": 1.7 },
+        { "tipo": "cargador", "id_replica": "CARGADOR-BOLTER-PRIMARIS", "pvp": 30, "horas": 9.25 },
+        { "tipo": "badge", "id_replica": "BADGE-CUSTOM", "pvp": 10, "horas": 2, "opcion_defecto": "dorado" },
+        { "tipo": "stand", "id_replica": "STAND", "pvp": 30, "horas": 6.97, "opcion_defecto": "bolt" },
+        { "tipo": "asa", "id_replica": "ASA-RAIL-HB", "pvp": 30, "horas": 4.1 },
+        { "tipo": "culata", "id_replica": "CULATA-HB", "pvp": 30, "horas": 3.4 },
+        { "tipo": "tambor", "id_replica": "TAMBOR-HB", "pvp": 45, "horas": 9.85 }
+      ],
+      "caja": "larga",
+      "partes": [
+        { "grupo": "principal", "etiqueta": "parte.color_principal", "gramos": 724, "de_serie": "verde-oscuro",
+          "opciones": ["verde-oscuro", "verde-esmeralda", "negro"], "placas": [8, 9], "filamento_serie": "FIL-PLAM-DARKGREEN" }
+      ]
+    },
+    {
+      "id": "heavy-bolt-blackcrusaders",
+      "nombre": "Heavy Bolt Black Crusaders",
+      "modelo": "bolter-primaris-bc",
+      "id_replica": "BOLTER-PRIMARIS-BC",
+      "coleccion": "iron-crusade",
+      "pvp": 250,
+      "especial": true,
+      "incluye": ["inc.kit", "inc.balas4"],
+      "horas": 66.0,
+      "volumen": 3,
+      "extras": [
+        { "tipo": "bala", "id_replica": "BALAS-X4", "pvp": 3, "horas": 1.7 },
+        { "tipo": "cargador", "id_replica": "CARGADOR-BOLTER-PRIMARIS", "pvp": 30, "horas": 9.25 },
+        { "tipo": "badge", "id_replica": "BADGE-CUSTOM", "pvp": 10, "horas": 2, "opcion_defecto": "dorado" },
+        { "tipo": "stand", "id_replica": "STAND", "pvp": 30, "horas": 6.97, "opcion_defecto": "bolt" },
+        { "tipo": "asa", "id_replica": "ASA-RAIL-HB", "pvp": 30, "horas": 4.1 },
+        { "tipo": "culata", "id_replica": "CULATA-HB", "pvp": 30, "horas": 3.4 },
+        { "tipo": "tambor", "id_replica": "TAMBOR-HB", "pvp": 45, "horas": 9.85 }
+      ],
+      "caja": "larga",
+      "partes": []
+    },
+    {
+      "id": "heavy-bolt-bloodyangels",
+      "nombre": "Heavy Bolt Bloody Angels",
+      "modelo": "bolter-primaris-ba",
+      "id_replica": "BOLTER-PRIMARIS-BA",
+      "coleccion": "iron-crusade",
+      "pvp": 250,
+      "especial": true,
+      "incluye": ["inc.kit", "inc.balas4"],
+      "horas": 66.0,
+      "volumen": 3,
+      "extras": [
+        { "tipo": "bala", "id_replica": "BALAS-X4", "pvp": 3, "horas": 1.7 },
+        { "tipo": "cargador", "id_replica": "CARGADOR-BOLTER-PRIMARIS", "pvp": 30, "horas": 9.25 },
+        { "tipo": "badge", "id_replica": "BADGE-CUSTOM", "pvp": 10, "horas": 2, "opcion_defecto": "dorado" },
+        { "tipo": "stand", "id_replica": "STAND", "pvp": 30, "horas": 6.97, "opcion_defecto": "bolt" },
+        { "tipo": "asa", "id_replica": "ASA-RAIL-HB", "pvp": 30, "horas": 4.1 },
+        { "tipo": "culata", "id_replica": "CULATA-HB", "pvp": 30, "horas": 3.4 },
+        { "tipo": "tambor", "id_replica": "TAMBOR-HB", "pvp": 45, "horas": 9.85 }
+      ],
+      "caja": "larga",
+      "partes": []
+    },
+    {
       "id": "founders-bolt-wolf",
       "nombre": "Founders Bolt Wolf Version",
       "modelo": "bolter-pf-sw",
@@ -462,6 +534,7 @@
     },
     {
       "id": "display-stand",
+      "sin_manual": true,
       "nombre": "Display Stand",
       "modelo": "stand",
       "id_replica": "STAND",

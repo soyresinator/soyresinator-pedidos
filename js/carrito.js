@@ -1,7 +1,7 @@
 // Soy Resinator · vista de pedido (#pedido en index.html)
 // Tarjeta por unidad, datos y envío, pago, resumen, envío al Apps Script y confirmación.
-import * as C from './core.js?v=20261123';
-import { totales, plazoDias, extrasDe, conEnvio, opcionExtra } from './calc.js?v=20261123';
+import * as C from './core.js?v=20261129';
+import { totales, plazoDias, extrasDe, conEnvio, opcionExtra } from './calc.js?v=20261129';
 
 const $ = id => document.getElementById(id);
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -810,7 +810,9 @@ function confirmar(res, body) {
   $('conf-resumen').innerHTML = resumenHtml(cart);
   $('conf-id').textContent = res.id;
   $('conf-email').textContent = C.t('conf.email', { email: body.cliente.email });
-  $('conf-seguir').href = 'pedido.html?id=' + encodeURIComponent(res.id);
+  // Enlace directo al área privada: con la clave que da el servidor no hace falta escribir el email.
+  $('conf-seguir').href = 'pedido.html?id=' + encodeURIComponent(res.id) +
+    (typeof res.acceso === 'string' && /^[0-9a-f]{24}$/.test(res.acceso) ? '&k=' + res.acceso : '');
 
   // Pedido enviado: vaciamos el carrito (guardamos país y modo de pago) y el formulario.
   cart.items = [];
