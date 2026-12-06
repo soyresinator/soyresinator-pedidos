@@ -154,6 +154,7 @@
   "res.envio_nota": "Fester Correos-Tarif für dein Land.",
   "res.envio_detalle": "{servicio} · {cajas}",
   "res.caja_1": "{n} × Einzelkarton",
+  "res.caja_2kg": "{n} × kleines Paket (2 kg)",
   "res.caja_4kg": "{n} × mittlerer Karton (4 kg)",
   "res.caja_5kg": "{n} × großer Karton (5 kg)",
   "res.envio_pendiente": "Wähle dein Land, um den Versand zu berechnen",

@@ -154,6 +154,7 @@
   "res.envio_nota": "Tarifa fija de Correos para tu país.",
   "res.envio_detalle": "{servicio} · {cajas}",
   "res.caja_1": "{n} × caja individual",
+  "res.caja_2kg": "{n} × caja pequeña (2 kg)",
   "res.caja_4kg": "{n} × caja mediana (4 kg)",
   "res.caja_5kg": "{n} × caja grande (5 kg)",
   "res.envio_pendiente": "Elige tu país para calcular el envío",

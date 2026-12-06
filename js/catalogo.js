@@ -1,7 +1,7 @@
 // Soy Resinator · catálogo (index.html). Arranca también la vista de pedido.
 import * as C from './core.js?v=20261129';
-import * as P from './carrito.js?v=20261129';
-import { plazoDias } from './calc.js?v=20261129';
+import * as P from './carrito.js?v=20261206';
+import { plazoDias } from './calc.js?v=20261206';
 
 const state = {
   cfg: null, cat: null, ship: null, serie: [],

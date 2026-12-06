@@ -1,7 +1,7 @@
 // Soy Resinator · vista de pedido (#pedido en index.html)
 // Tarjeta por unidad, datos y envío, pago, resumen, envío al Apps Script y confirmación.
 import * as C from './core.js?v=20261129';
-import { totales, plazoDias, extrasDe, conEnvio, opcionExtra } from './calc.js?v=20261129';
+import { totales, plazoDias, extrasDe, conEnvio, opcionExtra } from './calc.js?v=20261206';
 
 const $ = id => document.getElementById(id);
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -414,13 +414,14 @@ function notasQueFaltan(cart) {
 
 /** "Correos Standard · 1 caja grande (5 kg) + 1 caja": cuántas cajas de cada tipo. */
 function textoCajas(tot, pais) {
-  const cuenta = { '1': 0, '4kg': 0, '5kg': 0 };
+  const cuenta = { '1': 0, '2kg': 0, '4kg': 0, '5kg': 0 };
   tot.listaCajas.forEach(c => { cuenta[c.tipo]++; });
   const partes = [];
   if (cuenta['5kg']) partes.push(C.t('res.caja_5kg', { n: cuenta['5kg'] }));
   if (cuenta['4kg']) partes.push(C.t('res.caja_4kg', { n: cuenta['4kg'] }));
   if (cuenta['1']) partes.push(C.t('res.caja_1', { n: cuenta['1'] }));
-  return C.t('res.envio_detalle', { servicio: pais.servicio, cajas: partes.join(' + ') });
+  if (cuenta['2kg']) partes.push(C.t('res.caja_2kg', { n: cuenta['2kg'] }));
+  return C.t('res.envio_detalle', { servicio: tot.servicio || pais.servicio, cajas: partes.join(' + ') });
 }
 
 function resumenHtml(cart) {

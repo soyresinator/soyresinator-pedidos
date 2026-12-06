@@ -154,6 +154,7 @@
   "res.envio_nota": "Tariffa fissa di Correos per il tuo paese.",
   "res.envio_detalle": "{servicio} · {cajas}",
   "res.caja_1": "{n} × scatola singola",
+  "res.caja_2kg": "{n} × pacco piccolo (2 kg)",
   "res.caja_4kg": "{n} × scatola media (4 kg)",
   "res.caja_5kg": "{n} × scatola grande (5 kg)",
   "res.envio_pendiente": "Scegli il tuo paese per calcolare la spedizione",

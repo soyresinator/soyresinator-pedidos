@@ -65,7 +65,32 @@ export function conEnvio(pais, envio) {
 }
 
 export function precioCaja(caja, pais) {
+  if (caja.tipo === '2kg') return pais.precio_2kg;
   return caja.tipo === '1' ? pais.precio_1 : (caja.tipo === '4kg' ? pais.precio_4kg : pais.precio_5kg);
+}
+
+/**
+ * Caja pequeña (hasta 2 kg): solo si TODO el pedido son artículos con `caja_2kg` en el catálogo
+ * (la parte de una caja de 2 kg que ocupa cada uno: lanza y Las Pistol 1; asa, culata y tambor 0,33)
+ * y el país tiene `precio_2kg`. Se llenan cajas hasta 1 y se paga precio_2kg por caja.
+ * Devuelve la lista de cajas pequeñas o null si no se puede.
+ */
+export function cajasPequenas(items, cat, pais) {
+  if (!pais || !(pais.precio_2kg > 0) || !items.length) return null;
+  const partes = [];
+  for (const it of items) {
+    const p = cat.productos.find(x => x.id === it.pid);
+    const f = p ? Number(p.caja_2kg) || 0 : 0;
+    if (!(f > 0)) return null;
+    partes.push(f);
+  }
+  partes.sort((a, b) => b - a);
+  const cajas = [];
+  for (const f of partes) {
+    const c = cajas.find(x => x.volumen + f <= 1 + 1e-9);
+    if (c) { c.volumen += f; c.n++; } else cajas.push({ volumen: f, n: 1 });
+  }
+  return cajas.map(c => ({ ...c, tipo: '2kg' }));
 }
 
 /** Totales del pedido. `pais` es la fila de shipping.json o null si aún no se ha elegido. */
@@ -82,12 +107,18 @@ export function totales(items, cat, pais, ship) {
   }
   const montajeUds = pais && pais.montaje ? items.filter(i => i.montaje).length : 0;
   const montaje = montajeUds * cat.montaje_pvp;
-  const lista = cajasEnvio(items, cat, ship);
+  let lista = cajasEnvio(items, cat, ship);
   // Países sin tarifa (envio_a_consultar): no damos precio y el total va sin envío.
   const consultar = !!(pais && pais.envio_a_consultar);
-  const envio = pais && !consultar ? lista.reduce((s, c) => s + precioCaja(c, pais), 0) : null;
+  let envio = pais && !consultar ? lista.reduce((s, c) => s + precioCaja(c, pais), 0) : null;
+  let servicio = pais ? pais.servicio : '';
+  // Caja pequeña (hasta 2 kg) si sale más barata; puede ir por otro servicio (en Europa, Paq Light).
+  const peq = pais && !consultar ? cajasPequenas(items, cat, pais) : null;
+  if (peq && peq.length * pais.precio_2kg < envio) {
+    lista = peq; envio = peq.length * pais.precio_2kg; servicio = pais.servicio_2kg || pais.servicio;
+  }
   const total = subtotal + extras + montaje + (envio || 0);
-  return { subtotal, extras, montajeUds, montaje, cajas: lista.length, listaCajas: lista, envio, consultar, total, horas };
+  return { subtotal, extras, montajeUds, montaje, cajas: lista.length, listaCajas: lista, envio, consultar, total, horas, servicio };
 }
 
 /**

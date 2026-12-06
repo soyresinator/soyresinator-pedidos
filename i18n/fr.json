@@ -154,6 +154,7 @@
   "res.envio_nota": "Tarif fixe de Correos pour ton pays.",
   "res.envio_detalle": "{servicio} · {cajas}",
   "res.caja_1": "{n} × colis simple",
+  "res.caja_2kg": "{n} × petit colis (2 kg)",
   "res.caja_4kg": "{n} × colis moyen (4 kg)",
   "res.caja_5kg": "{n} × grand colis (5 kg)",
   "res.envio_pendiente": "Choisis ton pays pour calculer la livraison",

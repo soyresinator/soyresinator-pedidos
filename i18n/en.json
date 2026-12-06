@@ -154,6 +154,7 @@
   "res.envio_nota": "Fixed Correos rate for your country.",
   "res.envio_detalle": "{servicio} · {cajas}",
   "res.caja_1": "{n} × single box",
+  "res.caja_2kg": "{n} × small box (2 kg)",
   "res.caja_4kg": "{n} × medium box (4 kg)",
   "res.caja_5kg": "{n} × large box (5 kg)",
   "res.envio_pendiente": "Choose your country to calculate shipping",
