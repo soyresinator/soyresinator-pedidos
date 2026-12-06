@@ -30,8 +30,8 @@
     { "id": "the-far-horizon", "nombre": "The Far Horizon" },
     { "id": "accesorios", "nombre": "Accessories", "etiqueta": "acc.titulo" }
   ],
-  "portada_nota": "Carrusel de la portada, orden elegido por el usuario el 29/11/2026: rifles Trench y Trooper, ediciones del Heavy Bolt (Sanguine, Wolf, Black Crusaders, Ultra-sea, Ember Drakes), Heavy Bolt, pistolas y el resto (estos dos grupos por ventas en RES · Pedidos, LINEAS). La primera lleva la etiqueta «Más vendida» (Trench Las Rifle: 18, empatada con la Founders Bolt).",
-  "portada": ["trench-las-rifle", "trooper-las-rifle", "heavy-bolt-sanguine", "heavy-bolt-wolf", "heavy-bolt-blackcrusaders", "heavy-bolt-ultrasea", "heavy-bolt-emberdrakes", "heavy-bolt", "founders-bolt-pistol", "heavybolt-pistol", "las-pistol", "founders-bolt", "renegade-bolt", "founders-bolt-wolf", "pulse-carabine", "pulse-long-shot", "plague-bolt"],
+  "portada_nota": "Carrusel de la portada, elegido por el usuario el 6/12/2026: solo Trench, Heavy Bolt Wolf Version, Trooper y Heavy Bolt Sanguine, en ese orden. La primera lleva la etiqueta «Más vendida» (Trench Las Rifle: 18 ventas, empatada con la Founders Bolt).",
+  "portada": ["trench-las-rifle", "heavy-bolt-wolf", "trooper-las-rifle", "heavy-bolt-sanguine"],
   "productos": [
     {
       "id": "heavy-bolt",
@@ -419,6 +419,57 @@
           "opciones": ["negro", "verde-oscuro"],
           "placas": [1, 2, 5, 6],
           "filamento_serie": "FIL-PLAM-CHARCOAL"
+        }
+      ]
+    },
+    {
+      "id": "cavalry-trench-spear",
+      "nombre": "Cavalry Trench Spear",
+      "fotos_extra": [
+        "cavalry-trench-spear-3.webp"
+      ],
+      "modelo": "lanza-krieg",
+      "id_replica": "LANZA-KRIEG",
+      "coleccion": "ash-regiments",
+      "sin_manual": true,
+      "pvp": 65,
+      "especial": false,
+      "incluye": [
+        "inc.kit",
+        "inc.sin_palo"
+      ],
+      "horas": 9.75,
+      "volumen": 1.5,
+      "extras": [],
+      "caja": "pistola",
+      "partes": [
+        {
+          "grupo": "verde",
+          "etiqueta": "parte.granada",
+          "gramos": 85,
+          "de_serie": "verde-oscuro",
+          "opciones": [
+            "verde-oscuro",
+            "gris-titan"
+          ],
+          "placas": [
+            2
+          ],
+          "filamento_serie": "FIL-PLAM-DARKGREEN"
+        },
+        {
+          "grupo": "cobre",
+          "etiqueta": "parte.anillas_mango",
+          "gramos": 52,
+          "de_serie": "cobre-rojo",
+          "opciones": [
+            "cobre-rojo",
+            "gris-titan"
+          ],
+          "placas": [
+            5
+          ],
+          "filamento_serie": "FIL-SUNLU-SILK-REDCOPPER"
         }
       ]
     },
