@@ -432,7 +432,6 @@
       "modelo": "lanza-krieg",
       "id_replica": "LANZA-KRIEG",
       "coleccion": "ash-regiments",
-      "sin_manual": true,
       "pvp": 65,
       "especial": false,
       "incluye": [
