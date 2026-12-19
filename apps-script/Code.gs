@@ -661,7 +661,8 @@ function clicWeb(b) {
  * ===================================================================== */
 const ANALITICA = {
   EVENTOS: ['vista', 'seccion', 'prod', 'ficha', 'ficha_abrir', 'carrito', 'ver_pedido', 'quitar', 'duplicar', 'color', 'extra',
-    'envio', 'pais', 'idioma', 'form_inicio', 'form_error', 'pedido', 'pedido_error', 'enlace', 'salida', 'visor3d'],
+    'envio', 'pais', 'idioma', 'form_inicio', 'form_error', 'pedido', 'pedido_error', 'enlace', 'salida', 'visor3d',
+    'form_campo', 'form_intento', 'pago_visto', 'modo_pago'],
   MAX_EVENTOS: 40,          // por envío
   MAX_ENVIOS_SESION: 60,    // por visita y hora
   MAX_FILAS_HORA: 5000,     // tope global, por si alguien abusa del endpoint
