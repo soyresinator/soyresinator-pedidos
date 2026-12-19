@@ -619,6 +619,7 @@ function wire() {
     const cart = C.loadCart();
     cart.modo = r.value === 'dos_partes' ? 'dos_partes' : 'completo';
     C.saveCart(cart);
+    C.ev('modo_pago', { modo: cart.modo });
     renderResumen();
   }));
 
@@ -628,6 +629,23 @@ function wire() {
   $('ped-form').addEventListener('submit', enviar);
   // Analítica: primera vez que tocan el formulario de datos (sin anotar nada de lo que escriben)
   $('ped-form').addEventListener('focusin', () => C.ev('form_inicio', { n: C.loadCart().items.length }), { once: true });
+  // …y qué campos van tocando, una vez cada uno por visita: solo el nombre del campo, nunca su valor
+  const campos = new Set();
+  $('ped-form').addEventListener('focusin', e => {
+    const el = e.target;
+    if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || !el.id || campos.has(el.id)) return;
+    campos.add(el.id);
+    C.ev('form_campo', { campo: el.id.replace(/^[fn]-/, '').slice(0, 30), orden: campos.size });
+  });
+  // ¿Llegan a ver «Aquí no se cobra nada» y cómo se paga?
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entradas => {
+      if (!entradas.some(en => en.intersectionRatio >= 0.6)) return;
+      io.disconnect();
+      C.ev('pago_visto', {});
+    }, { threshold: 0.6 });
+    io.observe($('pago-metodo'));
+  }
 
   $('btn-copiar-resumen').addEventListener('click', async () => {
     flushNotas();
@@ -741,6 +759,7 @@ async function enviar(e) {
     ta.focus();
     return;
   }
+  C.ev('form_intento', {});
   const errs = validarFormulario();
   mostrarErrores(errs);
   if (errs.length) { C.ev('form_error', { campos: errs.map(x => x.id.replace(/^f-/, '')).join(',') }); return; }
