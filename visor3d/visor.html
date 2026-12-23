@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Visor 3D</title>
+<link rel="stylesheet" href="../css/styles.css">
+<style>
+  body { background: var(--bg); color: var(--text); margin: 0; }
+  .visor-pagina { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .visor-pagina h1 { margin: 8px 0 4px; }
+  .visor-aviso { color: var(--muted); margin: 0 0 14px; }
+  .visor-otros { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: .9rem; }
+  .visor-otros a { color: var(--gold); }
+  .visor-otros a[aria-current="page"] { color: var(--text); text-decoration: none; font-weight: 700; }
+  .visor-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .visor-wrap { grid-template-columns: 1fr; } }
+  .visor-lienzo { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 35%, #2a2216 0%, #0B0800 75%); touch-action: none; }
+  .visor-lienzo canvas { display: block; width: 100%; height: 100%; }
+  .visor-carga { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+  .visor-ayuda { position: absolute; left: 10px; bottom: 8px; font-size: .8rem; color: #B6B5B2; pointer-events: none; }
+  .visor-etiqueta { position: absolute; left: 10px; top: 8px; font-size: .9rem; color: #EDEAE4; background: rgba(11,8,0,.7);
+    padding: 4px 8px; border-radius: 4px; pointer-events: none; display: none; }
+  .visor-panel { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 14px; }
+  .bloque { margin-bottom: 16px; }
+  .bloque h2 { font-family: "Saira Condensed", sans-serif; font-size: 1.1rem; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+  .bloque .vacio { color: var(--muted); font-size: .9rem; margin: 0; }
+  .parte { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; transition: background .3s; }
+  .parte.activa { background: rgba(167,127,65,.18); }
+  .parte h3 { font-size: 1rem; margin: 0 0 2px; }
+  .parte .actual { font-size: .9rem; color: var(--muted); margin: 0 0 8px; }
+  .muestras { display: flex; flex-wrap: wrap; gap: 8px; }
+  .muestra { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+  .muestra[aria-pressed="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .muestra:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .extra { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
+  .extra input { width: 18px; height: 18px; accent-color: var(--gold); flex: none; }
+  .extra-pvp { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .visor-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line);
+    margin: 14px 0 0; padding-top: 10px; font-family: "Saira Condensed", sans-serif; font-size: 1.2rem; text-transform: uppercase; }
+  .visor-total strong { color: var(--gold); font-size: 1.5rem; }
+  /* dentro de la tienda (diálogo): sin cabecera */
+  body.embed .visor-pagina { padding: 10px; }
+  body.embed .visor-pagina > h1, body.embed .visor-aviso, body.embed .visor-otros { display: none; }
+  #anadir { margin-top: 12px; }
+  /* el total y el botón, siempre a la vista al bajar por las opciones */
+  .visor-pie { position: sticky; bottom: 0; background: var(--surface); padding-bottom: 6px; z-index: 2; }
+  @media (max-width: 640px) {
+    body.embed .visor-pagina { padding: 6px; }
+    body.embed .visor-lienzo { aspect-ratio: auto; height: 46dvh; }
+    body.embed .visor-panel { padding: 10px; }
+    body.embed .visor-pie { margin: 0 -10px -10px; padding: 0 10px 10px; box-shadow: 0 -8px 12px rgba(0,0,0,.45); }
+    body.embed .visor-total { margin-top: 8px; }
+  }
+  .visor-nota { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+  /* escena: solo el modelo, sin fondo ni panel, dentro de la vitrina de replica.html */
+  body.escena, body.escena .visor-pagina { background: transparent; padding: 0; margin: 0; max-width: none; }
+  body.escena .visor-pagina > h1, body.escena .visor-aviso, body.escena .visor-otros, body.escena .visor-panel,
+  body.escena .visor-ayuda, body.escena .visor-carga, body.escena .visor-etiqueta { display: none !important; }
+  body.escena .visor-wrap { display: block; }
+  body.escena .visor-lienzo { position: fixed; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; }
+</style>
+</head>
+<body>
+<main class="visor-pagina">
+  <h1 id="titulo">Visor 3D</h1>
+  <p class="visor-aviso">Prueba interna. Las piezas que se pueden personalizar se iluminan al pasar por encima.</p>
+  <nav class="visor-otros" id="otros" aria-label="Otras réplicas"></nav>
+  <div class="visor-wrap">
+    <div class="visor-lienzo" id="lienzo">
+      <div class="visor-carga" id="carga">Cargando modelo…</div>
+      <div class="visor-etiqueta" id="etiqueta"></div>
+      <div class="visor-ayuda">Arrastra para girar · rueda o pellizco para acercar</div>
+    </div>
+    <aside class="visor-panel" aria-label="Personalización">
+      <section class="bloque" id="partes"><h2>Colores</h2></section>
+      <section class="bloque" id="extras"><h2>Extras</h2></section>
+      <div class="visor-pie">
+        <p class="visor-total">Total <strong id="total"></strong></p>
+        <button id="anadir" class="btn btn-primary btn-block" type="button" hidden>Añadir al pedido con estos colores</button>
+        <p id="anadir-nota" class="visor-nota" hidden></p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// visores.json: por producto { glb, partes: {grupo del catálogo: [piezas]}, serie: {pieza: color},
+//   extras: [{tipo, n, malla: grupo(s) que se ven con el extra, alterna: grupo(s) que se ven sin él}] }
+// Las mallas del GLB se llaman como la "pieza" del exportador. Lo que no es parte personalizable se pinta con su color de serie.
+const ACABADO = { 'gris-titan': { m: 0.55, r: 0.4 }, 'dorado': { m: 0.75, r: 0.32 } };   // solo si tonos.json no dice nada
+const FIJOS = {
+  acero: { c: '#b8bcc2', m: 0.9, r: 0.3 }, pavonado: { c: '#3a3c40', m: 0.8, r: 0.4 }, canon: { c: '#2a2a2e', m: 0.7, r: 0.4 },
+  laton: { c: '#d9a441', m: 1, r: 0.25 }, bronce: { c: '#8c6a3a', m: 0.85, r: 0.38 }, hueso: { c: '#d8ccb0', m: 0, r: 0.7 },
+  carne: { c: '#9c5a52', m: 0, r: 0.6 }, 'marron-oscuro': { c: '#4a3324', m: 0, r: 0.6 }, 'rojo-gema': { c: '#a01010', m: 0.2, r: 0.2 },
+  metal: { c: '#898989', m: 0.6, r: 0.35 },          // Bambu PLA Metal (proyectos 3MF de los bólters)
+  tornillo: { c: '#141414', m: 0.6, r: 0.45 },       // Allen negro
+  'negro-caos': { c: '#161616', m: 0, r: 0.6 },      // negro del Renegade (bolter caotico 1 color.3mf)
+};
+
+const [catalogo, respaldo, textos, visores, tonos, ajustes] = await Promise.all([
+  fetch('../data/catalog.json', { cache: 'no-cache' }).then(r => r.json()),
+  fetch('../data/colores-serie.json').then(r => r.json()),
+  fetch('../i18n/es.json', { cache: 'no-cache' }).then(r => r.json()),
+  fetch('visores.json', { cache: 'no-cache' }).then(r => r.json()),
+  fetch('tonos.json', { cache: 'no-cache' }).then(r => r.json()),
+  fetch('../data/config.json').then(r => r.json()),
+]);
+// Paleta real (pestaña COLORES, la misma que usa la web); si no responde, la de respaldo
+const vivos = await fetch(ajustes.api_url + '?accion=config').then(r => r.json()).then(j => j.ok && j.colores).catch(() => null);
+const colores = { colores: (vivos || respaldo.colores).concat(
+  Object.entries(tonos.nuevos || {}).map(([id, t]) => ({ id, hex: t.hex, nombres: t.nombres }))) };
+const ids = Object.keys(visores).filter(k => k[0] !== '_');
+const PRODUCTO = new URLSearchParams(location.search).get('p') || ids[0];
+// accesorio suelto (asa, culata, tambor): se enseña su réplica base con ese accesorio ya puesto
+const cfg0 = visores[PRODUCTO];
+const cfg = cfg0.como ? { ...visores[cfg0.como], fijo: cfg0.fijo || [] } : cfg0;
+const producto = catalogo.productos.find(p => p.id === (cfg0.como || PRODUCTO));
+document.title = 'Visor 3D · ' + producto.nombre;
+document.getElementById('titulo').textContent = producto.nombre + (cfg.soporte ? ' · en 3D' : ' · elige tu color');
+document.getElementById('otros').innerHTML = ids.map(id => {
+  const p = catalogo.productos.find(x => x.id === id);
+  return `<a href="?p=${id}"${id === PRODUCTO ? ' aria-current="page"' : ''}>${p ? p.nombre : id}</a>`;
+}).join('');
+
+const PALETA = {};
+// Misma regla que js/core.js coloresParaParte: el de serie primero; los demás solo si hay stock
+// (DISPONIBLE_G >= gramos de la parte y >= stock mínimo) y, si la parte tiene lista cerrada, dentro de ella.
+// En el visor, una lista cerrada del catálogo se enseña entera (aunque falte stock: se avisa al añadir).
+const hayStock = (p, k) => k === p.de_serie || (vivos || []).some(c => c.id === k &&
+  (Number(c.disponible_g) || 0) >= Math.max(p.gramos || 0, Number(ajustes.stock_minimo_g) || 0));
+function coloresParaParte(p) {
+  if (Array.isArray(p.opciones)) return [p.de_serie].concat(p.opciones.filter(k => k !== p.de_serie));
+  const out = [p.de_serie];
+  (vivos || []).forEach(c => { if (c.id !== p.de_serie && hayStock(p, c.id)) out.push(c.id); });
+  return out;
+}
+// tono del filamento real (tonos.json) por encima del HEX de COLORES
+colores.colores.forEach(c => {
+  const t = (tonos.colores || {})[c.id] || (tonos.nuevos || {})[c.id] || {};
+  PALETA[c.id] = { n: c.nombres.es, c: t.hex || c.hex, m: t.m ?? 0, r: t.r ?? 0.6, ...(t.m === undefined ? ACABADO[c.id] || {} : {}) };
+});
+// réplicas sin partes en el catálogo (prueba): visores.json puede definirlas
+if (!(producto.partes || []).length && cfg.partes_def) producto.partes = cfg.partes_def;
+const PARTES = (producto.partes || []).map(p => ({
+  ...p,
+  nombre: textos[p.etiqueta] || p.grupo,
+  // opciones: las de visores.json si las fija (prueba); si no, las mismas que ofrece la tienda en "Tu pedido"
+  opciones: (cfg.opciones || {})[p.grupo] || coloresParaParte(p),
+  mallas: (cfg.partes || {})[p.grupo] || [],
+}));
+// Malla "<grupo>__<pieza>" o "<pieza>": la pieza decide el color; el grupo, si es un extra.
+const pieza = id => id.split('__').pop();
+const grupoDe = id => id.includes('__') ? id.split('__')[0] : id;
+const partePorPieza = {};
+PARTES.forEach(p => { if (p.opciones.filter(k => PALETA[k]).length > 1) p.mallas.forEach(m => { partePorPieza[m] = p; }); });
+const parteDeMalla = new Proxy({}, { get: (_, id) => typeof id === 'string' ? partePorPieza[pieza(id)] : undefined });
+const EXTRAS = (cfg.extras || []).map(x => {   // x.glb: el accesorio viene en su propio fichero (el soporte) y se carga al marcarlo
+  const e = (producto.extras || []).find(y => y.tipo === x.tipo);
+  return { ...x, pvp: e ? e.pvp : 0, on: (cfg.fijo || []).includes(x.tipo) };
+}).filter(x => (producto.extras || []).some(y => y.tipo === x.tipo));
+
+// versión de los modelos: se sube al cambiar un GLB para que el navegador no use la copia guardada
+const conV = f => f + '?v=20270110';
+// ---------- escena ----------
+const lienzo = document.getElementById('lienzo');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Neutral (Khronos PBR Neutral): pensado para fotos de producto, no cambia el tono de los colores como ACES
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+lienzo.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+// Luz calibrada para que una cara plana de frente salga con el tono del filamento (no más clara ni más oscura)
+// (calibrado 19/11 con un panel plano: error medio 13/765 en 8 colores, p. ej. #68724D → #667148)
+const LUZ = { env: 0.8, dir: 0.9, hemi: 0.25, exp: 0.8 };
+scene.environmentIntensity = LUZ.env;
+renderer.toneMappingExposure = LUZ.exp;
+const luz = new THREE.DirectionalLight(0xffffff, LUZ.dir); luz.position.set(2, 3, 2); scene.add(luz);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x221a10, LUZ.hemi); scene.add(hemi);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false; controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+function ajustar() {
+  const w = lienzo.clientWidth, h = lienzo.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(ajustar).observe(lienzo); ajustar();
+
+const mallas = {};
+const eleccion = {};          // grupo → clave de color
+let hover = null, parpadeo = { grupo: null, t: 0 };
+
+function aplicar(malla, clave) {
+  const p = PALETA[clave] || FIJOS[clave] || PALETA['gris-titan'];
+  malla.material.color.set(p.c); malla.material.metalness = p.m; malla.material.roughness = p.r;
+}
+function pintarParte(p) {
+  Object.entries(mallas).forEach(([id, m]) => { if (p.mallas.includes(pieza(id))) aplicar(m, eleccion[p.grupo]); });
+}
+function resaltar() {
+  const t = (performance.now() - parpadeo.t) / 1000;
+  const pulso = t < 1.2 ? 0.35 * Math.max(0, Math.sin(t * Math.PI * 2.5)) : 0;
+  Object.entries(mallas).forEach(([id, m]) => {
+    const g = parteDeMalla[id] && parteDeMalla[id].grupo;
+    const e = g && g === parpadeo.grupo ? Math.max(pulso, g === hover ? 0.12 : 0) : g && g === hover ? 0.12 : 0;
+    m.material.emissive.set(0xC59B5B); m.material.emissiveIntensity = e;
+  });
+}
+// un extra con malla se ve solo si está marcado; su "alterna" (pieza de serie) solo si NO lo está
+function visibilidad() {
+  (cfg.extras || []).forEach(x => {
+    const on = (EXTRAS.find(y => y.tipo === x.tipo) || {}).on || false;
+    const de = gs => Object.keys(mallas).filter(id => [].concat(gs || []).includes(grupoDe(id)));
+    de(x.malla).forEach(id => { mallas[id].visible = on; });
+    de(x.alterna).forEach(id => { mallas[id].visible = !on; });
+  });
+}
+
+// Accesorio en su propio GLB (el soporte): visores.json da dónde va la RÉPLICA sobre él (pos, giroY), como en el Display Stand;
+// aquí se coloca el soporte respecto a la réplica (la transformación inversa). Se carga solo cuando se marca.
+const sueltos = {};
+async function extraSuelto(x) {
+  if (!x.glb) { if (typeof reencuadrar === 'function') reencuadrar(); return; }   // asa, culata, tambor: cambian el tamaño, se vuelve a encuadrar
+  if (x.on && !sueltos[x.tipo]) {
+    sueltos[x.tipo] = new THREE.Group(); raiz.add(sueltos[x.tipo]);
+    try {
+      const gltf = await new Promise((ok, mal) => cargador.load(conV(x.glb), ok, undefined, mal));
+      gltf.scene.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshStandardMaterial(); aplicar(o, (x.serie || {})[pieza(o.name || o.parent.name)] || 'negro'); } });
+      const giro = THREE.MathUtils.degToRad(x.giroY || 0), p = new THREE.Vector3().fromArray(x.pos || [0, 0, 0]);
+      const g = sueltos[x.tipo]; g.add(gltf.scene);
+      g.rotation.y = -giro; g.position.copy(p.applyAxisAngle(new THREE.Vector3(0, 1, 0), -giro).multiplyScalar(-1));
+    } catch (e) { console.error(e); }
+  }
+  if (sueltos[x.tipo]) sueltos[x.tipo].visible = x.on;
+  if (typeof reencuadrar === 'function') reencuadrar();
+}
+
+const cargador = new GLTFLoader()
+  .setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/'));
+const raiz = new THREE.Group(); scene.add(raiz);
+// encaja en la vista todo lo visible del grupo (modelo + réplica sobre el soporte)
+function encuadrar() {
+  raiz.scale.setScalar(1); raiz.position.set(0, 0, 0); raiz.updateMatrixWorld(true);
+  const caja = new THREE.Box3();
+  const seVe = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  raiz.traverse(o => { if (o.isMesh && seVe(o)) caja.expandByObject(o); });
+  const tam = caja.getSize(new THREE.Vector3()), centro = caja.getCenter(new THREE.Vector3());
+  const k = 1 / Math.max(tam.x, tam.y, tam.z);
+  raiz.scale.setScalar(k); raiz.position.copy(centro).multiplyScalar(-k);
+  tam.multiplyScalar(k);
+  if (suelo) {   // el suelo queda justo debajo de lo que se ve y la sombra toma su planta
+    suelo.position.y = -tam.y / 2 - 0.035;
+    sombra.scale.set(Math.max(tam.x, 0.2) * 1.5, Math.max(tam.z, 0.2) * 1.5, 1);
+  }
+  return tam;
+}
+// Suelo y sombra de estudio, como en las fotos: dos planos con un degradado pintado en un lienzo pequeño.
+// Sin mapas de sombras ni ficheros que descargar, así que no retrasa la carga. Solo en la escena (dentro de la web).
+function degradado(paradas) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  paradas.forEach(([p, color]) => g.addColorStop(p, color));
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+let suelo = null, sombra = null;
+if (new URLSearchParams(location.search).has('escena')) {
+  const plano = (tex, orden) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = orden; return m;   // solo se ve desde arriba
+  };
+  suelo = new THREE.Group(); scene.add(suelo);
+  const luzSuelo = plano(degradado([[0, 'rgba(150,150,150,.5)'], [0.35, 'rgba(110,110,110,.3)'], [1, 'rgba(60,60,60,0)']]), -2);
+  luzSuelo.scale.set(3.4, 3.4, 1); suelo.add(luzSuelo);
+  sombra = plano(degradado([[0, 'rgba(0,0,0,.6)'], [0.45, 'rgba(0,0,0,.32)'], [1, 'rgba(0,0,0,0)']]), -1);
+  sombra.position.y = 0.001; suelo.add(sombra);
+}
+// cámara de lado (3/4), a la distancia justa para que quepa a lo ancho también en un móvil en vertical
+function camaraLateral(tam) {
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const d = 1.15 * Math.max(0.55 / Math.tan(hfov / 2), 0.5 * tam.y / Math.tan(vfov / 2) + 0.3);
+  const largoEnZ = tam.z >= tam.x;   // el arma va a lo largo de Z (Heavy Bolt…) o de X (Krieg…)
+  const dir = largoEnZ ? new THREE.Vector3(1, 0.28, 0.32) : new THREE.Vector3(0.32, 0.28, 1);
+  camera.position.copy(dir.normalize().multiplyScalar(d));
+  controls.target.set(0, 0, 0); controls.update();
+}
+
+// ---------- Display Stand: el soporte con cada réplica montada (sin elegir colores) ----------
+// visores.json → soporte: [{ pid, pos: [x,y,z] mm (glTF, Y arriba), giroY: grados }]
+const montadas = {}, bases = {};   // réplicas ya cargadas; stands por versión (bolt / las)
+let soporteActual = null;
+async function base(version) {
+  if (!bases[version]) {
+    const gltf = await new Promise((ok, mal) => cargador.load(conV(cfg.bases[version]), ok, undefined, mal));
+    gltf.scene.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshStandardMaterial(); aplicar(o, (cfg.serie || {})[pieza(o.name)] || 'negro'); } });
+    raiz.add(gltf.scene); bases[version] = gltf.scene;
+  }
+  Object.entries(bases).forEach(([k, g]) => { g.visible = k === version; });
+}
+async function montar(s) {
+  soporteActual = s;
+  await base(s.base || 'bolt');
+  Object.values(montadas).forEach(g => { g.visible = false; });
+  if (!montadas[s.pid]) {
+    const v = visores[s.pid];
+    const gltf = await new Promise((ok, mal) => cargador.load(conV(v.glb), ok, undefined, mal));
+    const g = gltf.scene;
+    g.position.fromArray(s.pos || [0, 0, 0]); g.rotation.y = THREE.MathUtils.degToRad(s.giroY || 0);
+    const prod = catalogo.productos.find(p => p.id === s.pid);
+    const colorParte = {};
+    (prod.partes || []).forEach(p => ((v.partes || {})[p.grupo] || []).forEach(m => { colorParte[m] = p.de_serie; }));
+    const ocultos = (v.extras || []).flatMap(x => [].concat(x.malla || []));
+    g.traverse(o => {
+      if (!o.isMesh) return;
+      const id = o.name || o.parent.name;
+      o.material = new THREE.MeshStandardMaterial();
+      aplicar(o, colorParte[pieza(id)] || (v.serie || {})[pieza(id)] || 'gris-titan');
+      if (ocultos.includes(grupoDe(id))) o.visible = false;   // sin extras (asa, culata, tambor)
+    });
+    raiz.add(g); montadas[s.pid] = g;
+  }
+  montadas[s.pid].visible = true;
+  camaraLateral(encuadrar());
+}
+
+cargador.load(conV(cfg.glb), gltf => {
+    const modelo = gltf.scene;
+    modelo.traverse(o => {
+      if (!o.isMesh) return;
+      const id = o.name || o.parent.name;
+      o.material = new THREE.MeshStandardMaterial();
+      mallas[id] = o;
+      if (!parteDeMalla[id]) aplicar(o, (cfg.serie || {})[pieza(id)] || 'gris-titan');
+    });
+    visibilidad();
+    raiz.add(modelo);
+    if (cfg.soporte) bases.bolt = modelo;   // el glb principal es el stand de la familia Bolt
+    controls.minDistance = 0.35; controls.maxDistance = 4;
+    camaraLateral(encuadrar());   // con lo que se ve de serie (sin extras)
+    PARTES.forEach(pintarParte);
+    document.getElementById('carga').remove();
+    if (cfg.soporte) montar(cfg.soporte[0]);
+  }, undefined, e => { document.getElementById('carga').textContent = 'No se pudo cargar el modelo'; console.error(e); if (parent !== window) parent.postMessage({ tipo: 'visor-error' }, location.origin); });
+
+if (cfg.soporte) {
+  const sec = document.getElementById('partes');
+  sec.querySelector('h2').textContent = 'Réplica en el soporte';
+  const lista = document.createElement('div'); lista.className = 'muestras-soporte';
+  cfg.soporte.forEach((s, i) => {
+    const p = catalogo.productos.find(x => x.id === s.pid);
+    const l = document.createElement('label'); l.className = 'extra';
+    l.innerHTML = `<input type="radio" name="soporte" ${i ? '' : 'checked'}> <span>${p ? p.nombre : s.pid}</span>`;
+    l.querySelector('input').onchange = () => montar(s);
+    lista.appendChild(l);
+  });
+  sec.appendChild(lista);
+  sec.insertAdjacentHTML('beforeend', '<p class="vacio">Solo para ver cómo queda: la réplica no va incluida.</p>');
+}
+
+// ---------- tocar una pieza personalizable ----------
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+function parteEn(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(Object.values(mallas).filter(m => m.visible), false)[0];
+  return hit ? parteDeMalla[hit.object.name || hit.object.parent.name] || null : null;
+}
+let abajo = null;
+renderer.domElement.addEventListener('pointerdown', ev => { abajo = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener('pointerup', ev => {
+  if (!abajo || Math.hypot(ev.clientX - abajo[0], ev.clientY - abajo[1]) > 5) return;
+  const p = parteEn(ev); if (p) enfocar(p.grupo);
+});
+const etiqueta = document.getElementById('etiqueta');
+renderer.domElement.addEventListener('pointermove', ev => {
+  if (ev.pointerType !== 'mouse' || ev.buttons) return;
+  const p = parteEn(ev), g = p ? p.grupo : null;
+  hover = g;
+  renderer.domElement.style.cursor = g ? 'pointer' : 'grab';
+  etiqueta.style.display = g ? 'block' : 'none';
+  if (p) etiqueta.textContent = p.nombre;
+});
+function enfocar(grupo) {
+  parpadeo = { grupo, t: performance.now() }; controls.autoRotate = false;
+  const sec = document.getElementById('parte-' + grupo);
+  sec.classList.add('activa'); setTimeout(() => sec.classList.remove('activa'), 1200);
+  sec.querySelector('.muestra[aria-pressed="true"]').focus({ preventScroll: true });
+  sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ---------- panel ----------
+const secPartes = document.getElementById('partes');
+// una parte con un solo color posible no se ofrece: se pinta con el de serie
+PARTES.forEach(p => { eleccion[p.grupo] = p.de_serie; });
+const conMalla = PARTES.filter(p => p.mallas.length && p.opciones.filter(k => PALETA[k]).length > 1);
+if (!conMalla.length && !cfg.soporte) secPartes.insertAdjacentHTML('beforeend', '<p class="vacio">Colores fijos de serie.</p>');
+conMalla.forEach(p => {
+  eleccion[p.grupo] = p.de_serie;
+  const div = document.createElement('div'); div.className = 'parte'; div.id = 'parte-' + p.grupo;
+  div.innerHTML = `<h3>${p.nombre}</h3><p class="actual"></p><div class="muestras" role="group" aria-label="${p.nombre}"></div>`;
+  const actual = div.querySelector('.actual'), cont = div.querySelector('.muestras');
+  const refrescar = () => {
+    actual.textContent = PALETA[eleccion[p.grupo]].n + (eleccion[p.grupo] === p.de_serie ? ' (de serie)' : '');
+    cont.querySelectorAll('.muestra').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === eleccion[p.grupo])));
+  };
+  p.opciones.filter(k => PALETA[k]).forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'muestra'; b.style.background = PALETA[k].c; b.title = PALETA[k].n;
+    b.setAttribute('aria-label', PALETA[k].n); b.dataset.color = k;
+    b.onclick = () => { eleccion[p.grupo] = k; pintarParte(p); refrescar(); parpadeo = { grupo: p.grupo, t: performance.now() }; };
+    b.onmouseenter = () => { hover = p.grupo; }; b.onmouseleave = () => { hover = null; };
+    cont.appendChild(b);
+  });
+  secPartes.appendChild(div); refrescar();
+});
+const eur = v => v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+function total() {
+  document.getElementById('total').textContent = eur(producto.pvp + EXTRAS.reduce((s, x) => s + (x.on ? x.pvp : 0), 0));
+}
+const secExtras = document.getElementById('extras');
+if (!EXTRAS.length) secExtras.insertAdjacentHTML('beforeend', '<p class="vacio">Sin extras visibles en 3D.</p>');
+EXTRAS.forEach(x => {
+  const l = document.createElement('label'); l.className = 'extra';
+  l.innerHTML = `<input type="checkbox"> <span>${x.n}</span> <span class="extra-pvp">+${eur(x.pvp)}</span>`;
+  l.querySelector('input').onchange = e => { x.on = e.target.checked; visibilidad(); extraSuelto(x); total(); };
+  secExtras.appendChild(l);
+});
+total();
+
+// ---------- dentro de la tienda: añadir al pedido con lo elegido ----------
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) {
+  document.body.classList.add('embed');
+  const btn = document.getElementById('anadir'), nota = document.getElementById('anadir-nota');
+  btn.hidden = false;
+  if (cfg.soporte) btn.textContent = 'Añadir el soporte al pedido';
+  // solo colores que la tienda ya vende para esa parte (los de prueba, como Muted Blue, todavía no)
+  const vendible = (p, k) => {
+    const op = producto.partes.find(x => x.grupo === p.grupo).opciones;   // las del catálogo, no las de prueba
+    return Array.isArray(op) ? op.includes(k) : (vivos || respaldo.colores).some(c => c.id === k);
+  };
+  const revisar = () => {
+    const noVenta = conMalla.filter(p => !vendible(p, eleccion[p.grupo]));
+    const sinStock = conMalla.filter(p => vendible(p, eleccion[p.grupo]) && !hayStock(p, eleccion[p.grupo]));
+    btn.disabled = noVenta.length + sinStock.length > 0;
+    nota.hidden = btn.disabled === false;
+    nota.textContent = noVenta.length ? 'Ese color aún no está a la venta en la tienda (prueba).'
+      : sinStock.length ? 'Ahora mismo no hay stock de ese color.' : '';
+  };
+  document.getElementById('partes').addEventListener('click', () => setTimeout(revisar));
+  revisar();
+  // en el Display Stand, la versión del soporte (bolt / las) sale de la réplica que se está viendo
+  btn.onclick = () => parent.postMessage({ tipo: 'visor-anadir', pid: PRODUCTO, colores: { ...eleccion },
+    extras: EXTRAS.filter(x => x.on).map(x => x.tipo),
+    variante: cfg.soporte && soporteActual ? (soporteActual.base || 'bolt') : undefined }, location.origin);
+}
+
+// ---------- escena: la ficha de la prueba «Vitrina» manda los colores y extras ----------
+const ESCENA = new URLSearchParams(location.search).has('escena');
+if (ESCENA) {
+  document.body.classList.add('escena');
+  controls.autoRotateSpeed = 0.9;
+  // dentro de la página: el deslizamiento vertical hace scroll (solo se gira en horizontal) y la rueda no hace zoom
+  // el dedo gira e inclina la réplica; para seguir bajando la página se desliza fuera del recuadro
+  renderer.domElement.style.touchAction = 'none';
+  document.getElementById('lienzo').style.touchAction = 'none';
+  // Zoom: pellizco con dos dedos (y arrastre para moverse), botones de la página y tocar un detalle para acercarlo.
+  // La rueda del ratón no hace zoom: sigue moviendo la página.
+  controls.enableZoom = true; controls.enablePan = true; controls.screenSpacePanning = true;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  lienzo.addEventListener('wheel', ev => ev.stopPropagation(), { capture: true });
+  let toque = null;
+  renderer.domElement.addEventListener('pointerdown', ev => { toque = ev.isPrimary ? [ev.clientX, ev.clientY, performance.now()] : null; });
+  renderer.domElement.addEventListener('pointerup', ev => {
+    if (!toque || Math.hypot(ev.clientX - toque[0], ev.clientY - toque[1]) > 5 || performance.now() - toque[2] > 400) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(Object.values(mallas).filter(m => m.visible), false)[0];
+    if (hit) { acercarA(0.55, hit.point); parent.postMessage({ tipo: 'visor-zoom' }, location.origin); }
+  });
+  // Luz de escaparate: la principal y el relleno van con la cámara, así la cara que mira el cliente está siempre
+  // iluminada de frente y de lado (se leen los relieves); la luz fija del mundo queda como contraluz.
+  scene.add(camera);
+  const clave = new THREE.DirectionalLight(0xffffff, 1.7); clave.position.set(-1.6, 1.8, 1.2); camera.add(clave);
+  const relleno = new THREE.DirectionalLight(0xfff0dc, 0.45); relleno.position.set(2.2, -0.4, 1); camera.add(relleno);
+  luz.intensity = 0.7; hemi.intensity = 0.35;
+  scene.environmentIntensity = 1.0; renderer.toneMappingExposure = 0.95;
+  window.addEventListener('message', ev => {
+    if (ev.origin !== location.origin || !ev.data) return;
+    if (ev.data.tipo === 'visor-color') {
+      const p = PARTES.find(x => x.grupo === ev.data.grupo);
+      if (!p || !PALETA[ev.data.color]) return;
+      eleccion[p.grupo] = ev.data.color; pintarParte(p); parpadeo = { grupo: p.grupo, t: performance.now() };
+    } else if (ev.data.tipo === 'visor-extra') {
+      const x = EXTRAS.find(y => y.tipo === ev.data.extra);
+      if (!x) return;
+      x.on = !!ev.data.on; visibilidad(); extraSuelto(x);
+    } else if (ev.data.tipo === 'visor-zoom') {
+      acercarA(Number(ev.data.f) || 1);
+    } else if (ev.data.tipo === 'visor-reset') {
+      reencuadrar(); controls.autoRotate = true;
+    }
+  });
+  // la primera vez que el cliente la gira con el dedo o el ratón: se avisa a la página (analítica)
+  let girada = false;
+  controls.addEventListener('start', () => { if (!girada) { girada = true; parent.postMessage({ tipo: 'visor-giro' }, location.origin); } });
+  // listo cuando el modelo ya está en escena
+  const avisar = setInterval(() => {
+    if (Object.keys(mallas).length && !document.getElementById('carga')) {
+      clearInterval(avisar);
+      // ángulo vertical fijo: la réplica se gira como sobre una peana
+      reencuadrar();
+      parent.postMessage({ tipo: 'visor-listo' }, location.origin);
+    }
+  }, 100);
+}
+
+// ---------- zoom de la escena ----------
+let dist0 = 0, meta = null;   // distancia de la vista inicial; hacia dónde se está moviendo la cámara
+/** Acerca (f < 1) o aleja (f > 1) con suavidad; con `punto`, además centra la vista en él. Alejado del todo, vuelve al centro. */
+function acercarA(f, punto) {
+  if (!dist0) return;
+  controls.autoRotate = false;
+  const ahora = meta ? meta.d : camera.position.distanceTo(controls.target);
+  const d = Math.min(dist0, Math.max(dist0 * 0.22, ahora * f));
+  meta = { d, t: d >= dist0 * 0.98 ? new THREE.Vector3() : (punto ? punto.clone() : (meta ? meta.t : controls.target.clone())) };
+}
+function moverCamara() {
+  if (!meta) return;
+  const dir = camera.position.clone().sub(controls.target), d = dir.length();
+  controls.target.lerp(meta.t, 0.2);
+  const nd = d + (meta.d - d) * 0.2;
+  camera.position.copy(controls.target).add(dir.setLength(nd));
+  if (Math.abs(nd - meta.d) < dist0 * 0.004 && controls.target.distanceTo(meta.t) < dist0 * 0.004) meta = null;
+}
+
+/** Vuelve a la vista inicial con lo que se ve ahora (réplica + accesorios puestos). En la página de la réplica, de lado y a peana fija. */
+function reencuadrar() {
+  controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI;
+  controls.minDistance = 0; controls.maxDistance = Infinity;   // los límites del zoom se vuelven a poner abajo
+  camaraLateral(encuadrar());
+  if (ESCENA) {
+    camera.position.multiplyScalar(0.9); controls.update();    // la réplica ocupa casi todo el ancho
+    const pol = camera.position.clone().sub(controls.target).normalize().angleTo(new THREE.Vector3(0, 1, 0));
+    // sola gira de lado, a esa altura; con el dedo también se puede subir o bajar para verla desde arriba o desde abajo
+    controls.minPolarAngle = 0.12; controls.maxPolarAngle = Math.PI - 0.12;
+    meta = null; dist0 = camera.position.distanceTo(controls.target);
+    controls.minDistance = dist0 * 0.22; controls.maxDistance = dist0;
+  }
+}
+// sin WebGL o si se pierde el contexto: la página vuelve a la foto
+renderer.domElement.addEventListener('webglcontextlost', () => { if (parent !== window) parent.postMessage({ tipo: 'visor-error' }, location.origin); });
+window.visor = { camera, controls, mallas, renderer, scene, luz, hemi, THREE };  // solo para pruebas
+renderer.setAnimationLoop(() => { moverCamara(); controls.update(); resaltar(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

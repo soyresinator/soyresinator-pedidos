@@ -1,0 +1,157 @@
+{
+ "_nota": "Por réplica: glb; partes = grupo del catálogo -> zonas del GLB que el cliente recolorea; serie = zona -> color fijo; extras = accesorios que se ven montados (malla = zona que aparece, alterna = zona que se quita; glb = accesorio en su propio fichero, con pos/giroY de la réplica sobre él). como + fijo = accesorio suelto: se enseña la réplica base con ese accesorio puesto.",
+ "heavy-bolt": {
+  "glb": "heavy-bolt.glb",
+  "partes": { "rojo": ["principal"] },
+  "serie": { "secundario": "negro", "detalles": "gris-titan", "canon": "canon", "laton": "laton", "tornilleria": "tornillo" },
+  "extras": [
+   { "tipo": "asa", "malla": "asa" },
+   { "tipo": "culata", "malla": "culata", "alterna": "trasera" },
+   { "tipo": "tambor", "malla": "tambor", "alterna": "cargador" },
+   { "tipo": "stand", "glb": "display-stand.glb", "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } }
+  ]
+ },
+ "heavy-bolt-wolf": {
+  "glb": "heavy-bolt-wolf.glb",
+  "partes": { "principal": ["principal"], "metalicos": ["metalicos"] },
+  "serie": { "negro": "negro", "detalles": "gris-titan", "gema": "rojo-gema", "canon": "canon", "laton": "laton", "acero": "tornillo" },
+  "extras": [
+   { "tipo": "asa", "malla": "asa" },
+   { "tipo": "culata", "malla": "culata", "alterna": "trasera" },
+   { "tipo": "tambor", "malla": "tambor", "alterna": "cargador" },
+   { "tipo": "stand", "glb": "display-stand.glb", "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } }
+  ]
+ },
+ "heavy-bolt-emberdrakes": {
+  "glb": "heavy-bolt-emberdrakes.glb",
+  "partes": { "principal": ["principal"] },
+  "serie": { "metalicos": "dorado", "negro": "negro", "detalles": "gris-titan", "canon": "canon", "laton": "laton", "acero": "tornillo" },
+  "extras": [
+   { "tipo": "asa", "malla": "asa" },
+   { "tipo": "culata", "malla": "culata", "alterna": "trasera" },
+   { "tipo": "tambor", "malla": "tambor", "alterna": "cargador" },
+   { "tipo": "stand", "glb": "display-stand.glb", "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } }
+  ]
+ },
+ "heavy-bolt-ultrasea": {
+  "glb": "heavy-bolt-ultrasea.glb",
+  "partes": { "principal": ["principal"] },
+  "serie": { "oro": "dorado", "detalles": "gris-titan", "negro": "negro", "canon": "canon", "laton": "laton", "acero": "tornillo" },
+  "extras": [
+   { "tipo": "asa", "malla": "asa" },
+   { "tipo": "culata", "malla": "culata", "alterna": "trasera" },
+   { "tipo": "tambor", "malla": "tambor", "alterna": "cargador" },
+   { "tipo": "stand", "glb": "display-stand.glb", "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } }
+  ]
+ },
+ "heavy-bolt-blackcrusaders": {
+  "glb": "heavy-bolt-blackcrusaders.glb",
+  "serie": { "principal": "negro", "blanco": "blanco-marfil", "dorado": "dorado", "lacre": "rojo-oscuro", "titan": "gris-titan",
+             "detalles": "gris-titan", "negro": "negro", "canon": "canon", "laton": "laton", "acero": "tornillo" },
+  "extras": [
+   { "tipo": "asa", "malla": "asa" },
+   { "tipo": "culata", "malla": "culata", "alterna": "trasera" },
+   { "tipo": "tambor", "malla": "tambor", "alterna": "cargador" },
+   { "tipo": "stand", "glb": "display-stand.glb", "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } }
+  ]
+ },
+ "heavy-bolt-sanguine": {
+  "glb": "heavy-bolt-sanguine.glb",
+  "serie": { "principal": "rojo-oscuro", "dorado": "dorado", "gema": "rojo-gema", "placa": "negro",
+             "detalles": "gris-titan", "negro": "negro", "canon": "canon", "laton": "laton", "acero": "tornillo" },
+  "extras": [
+   { "tipo": "asa", "malla": "asa" },
+   { "tipo": "culata", "malla": "culata", "alterna": "trasera" },
+   { "tipo": "tambor", "malla": "tambor", "alterna": "cargador" },
+   { "tipo": "stand", "glb": "display-stand.glb", "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } }
+  ]
+ },
+ "pulse-long-shot": {
+  "glb": "pulse-long-shot.glb",
+  "partes": { "principal": ["principal"] },
+  "serie": { "titan": "gris-titan", "negro": "negro", "reticula": "rojo-escarlata" }
+ },
+ "cavalry-trench-spear": {
+  "glb": "cavalry-trench-spear.glb",
+  "partes": { "verde": ["verde"], "cobre": ["cobre"] },
+  "serie": { "titan": "gris-titan", "palo": "marron-oscuro", "tornilleria": "acero" }
+ },
+ "founders-bolt": {
+  "glb": "founders-bolt.glb",
+  "partes": { "rojo": ["carcasa"] },
+  "serie": { "negro": "negro", "metal": "metal", "dorado": "dorado", "tornillos": "tornillo" }
+ },
+ "founders-bolt-wolf": {
+  "glb": "founders-bolt-wolf.glb",
+  "partes": { "principal": ["carcasa"], "metalicos": ["insignias"] },
+  "serie": { "carcasa": "amarillo", "insignias": "gris-titan", "negro": "negro", "metal": "metal", "tornillos": "tornillo" }
+ },
+ "founders-bolt-blackcrusaders": {
+  "glb": "founders-bolt-blackcrusaders.glb",
+  "serie": { "carcasa": "negro", "blanco": "blanco-marfil", "dorado": "dorado", "lacre": "rojo-oscuro", "titan": "gris-titan",
+             "negro": "negro", "metal": "metal", "tornillos": "tornillo" }
+ },
+ "renegade-bolt": {
+  "glb": "renegade-bolt.glb",
+  "partes": { "principal": ["carcasa"], "metalicos": ["metalicos"] },
+  "serie": { "negro": "negro-caos", "tornillos": "tornillo" }
+ },
+ "pulse-carabine": {
+  "glb": "pulse-carabine.glb",
+  "partes": { "rojo": ["rojo"], "dorado": ["dorado"] },
+  "serie": { "negro": "negro", "titan": "gris-titan" }
+ },
+ "founders-bolt-pistol": {
+  "glb": "founders-bolt-pistol.glb",
+  "partes": { "rojo": ["rojo"] },
+  "serie": { "negro": "negro", "plata": "gris-titan", "acero": "tornillo" }
+ },
+ "heavybolt-pistol": {
+  "glb": "heavybolt-pistol.glb",
+  "partes": { "rojo": ["rojo"] },
+  "serie": { "negro": "negro", "gris": "gris-titan", "dorado": "dorado", "acero": "tornillo", "pavonado": "tornillo" }
+ },
+ "trench-las-rifle": {
+  "glb": "krieg.glb",
+  "partes": { "negro": ["cuerpo", "bocacha_tapa"] },
+  "serie": { "powerpack": "negro", "guardamanos": "marron-oscuro", "culata": "marron-oscuro",
+             "bayoneta_mango": "marron-oscuro", "tornilleria": "tornillo" },
+  "extras": [ { "tipo": "stand", "glb": "display-stand-rifles-trench.glb", "pos": [228.497, -160.087, 81.32], "giroY": 90,
+                "serie": { "negro": "negro", "acero": "tornillo" } } ]
+ },
+ "trooper-las-rifle": {
+  "glb": "trooper-las-rifle.glb",
+  "partes": { "verde": ["verde"], "dorado": ["dorado"] },
+  "serie": { "gris": "gris-titan", "negro": "negro", "acero": "tornillo", "pavonado": "tornillo" },
+  "extras": [ { "tipo": "stand", "glb": "display-stand-rifles-trooper.glb", "pos": [125, 109.46, -44.55], "giroY": 180,
+                "serie": { "negro": "negro", "acero": "tornillo" } } ]
+ },
+ "las-pistol": {
+  "glb": "las-pistol.glb",
+  "partes": { "verde": ["verde"], "negro": ["negro"] },
+  "serie": { "gris": "gris-titan", "acero": "acero", "pavonado": "pavonado" }
+ },
+ "plague-bolt": {
+  "glb": "plague-bolt.glb",
+  "serie": { "verde": "verde-oscuro", "bronce": "cobre-rojo", "negro": "negro", "hueso": "hueso", "carne": "carne", "laton": "laton" },
+  "extras": [ { "tipo": "stand", "glb": "display-stand.glb", "pos": [125.0387, 173.2336, -65.7717], "giroY": 180,
+                "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" } } ]
+ },
+ "heavy-bolt-carry-handle": { "como": "heavy-bolt", "fijo": ["asa"] },
+ "heavy-bolt-shoulder-stock": { "como": "heavy-bolt", "fijo": ["culata"] },
+ "heavy-bolt-drum-magazine": { "como": "heavy-bolt", "fijo": ["tambor"] },
+ "display-stand": {
+  "glb": "display-stand.glb",
+  "soporte": [
+   { "pid": "heavy-bolt" },
+   { "pid": "heavy-bolt-wolf" },
+   { "pid": "heavy-bolt-ultrasea" },
+   { "pid": "plague-bolt", "pos": [125.0387, 173.2336, -65.7717], "giroY": 180 },
+   { "pid": "heavybolt-pistol", "pos": [0, 68.3432, -175.9627] },
+   { "pid": "trench-las-rifle", "base": "las-trench", "pos": [228.497, -160.087, 81.32], "giroY": 90 },
+   { "pid": "trooper-las-rifle", "base": "las-trooper", "pos": [125, 109.46, -44.55], "giroY": 180 }
+  ],
+  "bases": { "bolt": "display-stand.glb", "las-trench": "display-stand-rifles-trench.glb", "las-trooper": "display-stand-rifles-trooper.glb" },
+  "serie": { "negro": "negro", "acero": "tornillo", "cemento": "gris-titan" }
+ }
+}

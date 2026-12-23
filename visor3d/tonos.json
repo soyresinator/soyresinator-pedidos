@@ -1,0 +1,26 @@
+{
+ "_nota": "Tono real de cada color de la paleta (COLORES), según el código oficial del filamento: Bambu Studio (filaments_color_codes.json, lo mismo que lee el AMS) y la wiki de Polymaker. m/r = metalizado/rugosidad para el render. Los que no están aquí usan el HEX de COLORES.",
+ "colores": {
+  "negro":          { "hex": "#1f1d1a", "r": 0.75, "fuente": "Bambu PLA Matte Charcoal (Bambu da #000000 genérico; se deja el de COLORES)" },
+  "gris-titan":     { "hex": "#5F6367", "m": 0.55, "r": 0.35, "fuente": "Bambu PLA Silk+ Titan Gray (AMS)" },
+  "dorado":         { "hex": "#F4A925", "m": 0.7,  "r": 0.3,  "fuente": "Bambu PLA Silk+ Gold (AMS)" },
+  "rojo-oscuro":    { "hex": "#BB3D43", "r": 0.75, "fuente": "Bambu PLA Matte Dark Red" },
+  "rojo-escarlata": { "hex": "#DE4343", "r": 0.75, "fuente": "Bambu PLA Matte Scarlet Red" },
+  "naranja":        { "hex": "#F99963", "r": 0.75, "fuente": "Bambu PLA Matte Mandarin Orange" },
+  "amarillo":       { "hex": "#F7D959", "r": 0.75, "fuente": "Bambu PLA Matte Lemon Yellow" },
+  "verde-hierba":   { "hex": "#61C680", "r": 0.75, "fuente": "Bambu PLA Matte Grass Green" },
+  "verde-oscuro":   { "hex": "#68724D", "r": 0.75, "fuente": "Bambu PLA Matte Dark Green (AMS)" },
+  "azul-marino":    { "hex": "#0078BF", "r": 0.75, "fuente": "Bambu PLA Matte Marine Blue" },
+  "azul":           { "hex": "#0A2989", "r": 0.5,  "fuente": "Bambu PLA Basic Blue" },
+  "marron-oscuro":  { "hex": "#7D6556", "r": 0.75, "fuente": "Bambu PLA Matte Dark Brown (AMS)" },
+  "rosa-sakura":    { "hex": "#E8AFCF", "r": 0.75, "fuente": "Bambu PLA Matte Sakura Pink" },
+  "azul-oscuro":    { "hex": "#042F56", "r": 0.75, "fuente": "Bambu PLA Matte Dark Blue" },
+  "cobre-rojo":     { "hex": "#a04a2c", "m": 0.6, "r": 0.3, "fuente": "SUNLU PLA Silk 2.0 Red Copper: SUNLU no publica HEX; se usa el de COLORES con brillo de seda" },
+  "verde-esmeralda": { "hex": "#228A59", "r": 0.75, "fuente": "Polymaker Panchroma Matte Emerald Green (CA04094): Polymaker no publica HEX; ESTIMADO de la foto de producto de su tienda; confirmar con la bobina (stock 1 kg, 23/11)" },
+  "blanco-marfil":  { "hex": "#e9e4d6", "r": 0.75, "fuente": "Bambu PLA Matte Ivory White (Bambu da #FFFFFF genérico; se deja el de COLORES)" }
+ },
+ "nuevos": {
+  "azul-apagado": { "hex": "#5F778E", "r": 0.75, "fuente": "Polymaker Panchroma Matte / PolyTerra Muted Blue (CA04024 / PA04004), wiki de Polymaker",
+                    "nombres": { "es": "Azul apagado", "en": "Muted blue" } }
+ }
+}
