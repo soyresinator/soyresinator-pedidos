@@ -1,7 +1,9 @@
 // Soy Resinator · vista de pedido (#pedido en index.html)
 // Tarjeta por unidad, datos y envío, pago, resumen, envío al Apps Script y confirmación.
 import * as C from './core.js?v=20261129';
-import { totales, plazoDias, extrasDe, conEnvio, opcionExtra } from './calc.js?v=20261206';
+import { totales, plazoDias, extrasDe, conEnvio, opcionExtra, transitoTexto } from './calc.js?v=20270110';
+import { pintarColor } from './vista-color.js?v=20261223';
+import { visores, abrir3d, enviar3d, tiene3d } from './visor-clasico.js?v=20270110';
 
 const $ = id => document.getElementById(id);
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -12,6 +14,12 @@ let prefijoTocado = false; // si el cliente escribe su prefijo, ya no lo cambiam
 let enviando = false;
 let notaTimer = null;
 let picker = null;         // buscador de país del formulario
+let paso = 1;              // 1 = tu réplica y total · 2 = datos de envío y pago
+let reglasColor = {};      // data/vista-color.json
+let lista3d = {};          // visor3d/visores.json: réplicas con modelo 3D
+let abrir3dUid = null;     // enlace compartido: su primera réplica se abre ya en 3D
+const verTodos = new Set(); // partes con la paleta completa desplegada
+const COLORES_CORTOS = 8;  // colores visibles antes de «Todos los colores»
 
 /* =================== Arranque y navegación =================== */
 
@@ -19,6 +27,12 @@ export function initPedido(state) {
   S = state;
   picker = C.countryPicker($('f-pais'), S.ship.paises, () => C.loadCart().pais, code => { clearErr($('f-pais')); setPais(code); });
   wire();
+  if (!S.sinVistaColor) C.loadJSON('data/vista-color.json').then(j => { reglasColor = j || {}; if (!$('pedido').hidden) pintarFotos(); }).catch(() => {});
+  abrirCompartido();
+  if (!S.sinVistaColor) visores().then(j => {
+    lista3d = Object.assign({}, j || {});
+    ((S.cat || {}).productos || []).forEach(p => { if (p.accesorio) delete lista3d[p.id]; });   // los accesorios, solo con foto
+    if (!$('pedido').hidden) renderItems(); });
   paintLegalLabels();
   window.addEventListener('hashchange', route);
   document.addEventListener('sr:lang', () => {
@@ -39,6 +53,7 @@ function route() {
   document.querySelectorAll('[data-view="catalogo"]').forEach(el => { el.hidden = enPedido; });
   $('pedido').hidden = !enPedido;
   if (enPedido) {
+    paso = 1;
     $('confirmacion').hidden = true;
     $('ped-main').hidden = false;
     refresh();
@@ -56,11 +71,154 @@ function route() {
 
 function refresh() {
   validarCarrito();
+  verPaso();
   renderItems();
   renderPago();
   renderResumen();
   C.avisoForja('ped-cerrado', !S.abiertos);
   $('btn-enviar').disabled = !S.abiertos;
+}
+
+/* =================== Dos pasos: réplica y total → datos =================== */
+
+function verPaso() {
+  const hay = C.loadCart().items.length > 0;
+  if (!hay) paso = 1;
+  $('items').hidden = paso === 2;
+  $('paso-1').hidden = paso === 2 || !hay;
+  $('ped-form').hidden = paso === 1 || !hay;
+  $('barra-total').hidden = paso === 2 || !hay;
+  document.body.classList.toggle('con-barra', !$('barra-total').hidden && !$('pedido').hidden);
+  $('btn-volver-1').hidden = paso === 1;
+  $('btn-coleccion').hidden = paso === 2;
+  $('pedido-titulo').textContent = C.t(paso === 2 ? 'datos.titulo' : 'ped.titulo');
+}
+
+function irPaso(n) {
+  flushNotas();
+  if (n === 2) {
+    const sinNota = notasQueFaltan(C.loadCart());
+    if (sinNota.length) { avisarNota(sinNota[0]); return; }
+    C.ev('seccion', { id: 'pedido-datos' });
+  }
+  paso = n;
+  verPaso();
+  if (n === 1) renderItems();
+  renderPago();
+  renderResumen();
+  window.scrollTo(0, 0);
+  $('pedido-titulo').focus({ preventScroll: true });
+}
+
+/** Custom Badge sin explicar: lleva a las notas de esa unidad. */
+function avisarNota(it) {
+  const ta = $(`n-${it.uid}`);
+  if (!ta) return;
+  ta.closest('details')?.setAttribute('open', '');
+  ta.setAttribute('aria-invalid', 'true');
+  C.toast(C.t('err.nota_obligatoria'));
+  ta.focus();
+}
+
+/** Total siempre a la vista en el paso 1: réplica + extras + envío, también en la moneda del cliente. */
+function renderBarra() {
+  const cart = C.loadCart();
+  if (!cart.items.length) return;
+  const pais = paisDe(cart.pais);
+  const tot = totales(cart.items, S.cat, pais, S.ship);
+  const otra = pais ? C.otraMoneda(tot.total, pais.code) : '';
+  const envio = !pais ? C.t('res.envio_pendiente')
+    : tot.consultar ? C.t('res.total_sin_envio')
+      : C.t('barra.con_envio', { envio: C.money(tot.envio), pais: C.countryName(pais) });
+  $('barra-precio').innerHTML = `<strong>${C.esc(C.money(tot.total))}</strong>${otra ? ` <span>${C.esc(otra)}</span>` : ''}<small>${C.esc(envio)}</small>`;
+}
+
+/** Una reseña real, corta y del mismo producto si la hay, junto al total. */
+function renderConfianza() {
+  const box = $('confianza');
+  const r = S.resenas;
+  if (!r || !r.total || !r.total.n) { box.innerHTML = ''; return; }
+  const pids = C.loadCart().items.map(i => i.pid);
+  const corta = x => x.texto && x.texto.length <= 230 && !/warhammer|40k/i.test(x.texto);
+  const puntos = x => (x.idioma === C.getLang() ? 2 : 0) + (x.pids.some(p => pids.includes(p)) ? 1 : 0);
+  const orden = r.resenas.filter(corta).sort((a, b) => puntos(b) - puntos(a));
+  const x = orden[0];
+  const media = String(r.total.media).replace('.', C.locale().startsWith('en') ? '.' : ',');
+  box.innerHTML = `<p class="conf-nota"><span class="stars-ro" aria-hidden="true">★</span> ${C.esc(C.t('rev.media_total', { media, n: r.total.n }))}</p>` +
+    (x ? `<blockquote>${C.esc(x.texto)}<footer>${C.esc(x.nombre)}${x.pais ? ' · ' + C.esc(x.pais) : ''}</footer></blockquote>` : '');
+}
+
+/** Foto de cada unidad teñida con los colores elegidos (solo si alguno no es el de serie). */
+function pintarFotos(uid) {
+  C.loadCart().items.forEach(it => {
+    if (uid && it.uid !== uid) return;
+    const prod = prodDe(it.pid), reglas = reglasColor[it.pid];
+    const caja = $(`foto-${it.uid}`);
+    if (!prod || !reglas || !caja) return;
+    const canvas = caja.querySelector('canvas'), nota = caja.querySelector('.vista-nota');
+    const cols = {};
+    let sinVista = false;
+    prod.partes.forEach(p => {
+      const c = colorElegido(p, it);
+      if (c.de_serie) return;
+      if (reglas[p.grupo]) cols[p.grupo] = c.hex; else sinVista = true;
+    });
+    const cambia = Object.keys(cols).length > 0;
+    if (!cambia) { canvas._turno = (canvas._turno || 0) + 1; canvas.hidden = true; nota.hidden = !sinVista; nota.textContent = sinVista ? C.t('vista.parcial') : ''; return; }
+    pintarColor(canvas, it.pid, reglas, cols).then(ok => {
+      canvas.hidden = !ok;
+      nota.hidden = !ok;
+      nota.textContent = C.t(sinVista ? 'vista.parcial' : 'vista.nota');
+    }).catch(() => { canvas.hidden = true; });
+  });
+}
+
+/* =================== Compartir la configuración =================== */
+// El enlace lleva solo réplicas, colores y extras. Nunca notas, país ni datos personales.
+
+function codigoBuild() {
+  const o = C.loadCart().items.map(it => [it.pid, it.colores, it.extras || {}, it.variante || '', it.extras_op || {}]);
+  return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function compartir() {
+  // web nueva: el enlace abre la página de la réplica con su 3D (S.urlCompartir); en la clásica, el pedido
+  const url = S.urlCompartir ? S.urlCompartir(codigoBuild())
+    : `${location.origin}${location.pathname}?utm_source=cliente&utm_medium=compartir&utm_campaign=mi-replica&build=${codigoBuild()}#pedido`;
+  const nombre = C.loadCart().items.map(i => prodDe(i.pid).nombre).join(' + ');
+  C.ev('enlace', { a: 'compartir' });
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title: 'Soy Resinator', text: C.t('comp.texto', { nombre }), url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  if (await C.copyText(url)) C.toast(C.t('comp.copiado'));
+}
+
+function abrirCompartido() {
+  const q = new URLSearchParams(location.search), b = q.get('build');
+  if (!b) return;
+  q.delete('build');
+  const resto = q.toString();
+  history.replaceState(null, '', location.pathname + (resto ? '?' + resto : '') + location.hash);
+  if (b.length > 4000) return;
+  try {
+    const o = JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/')))));
+    if (!Array.isArray(o)) return;
+    const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    const nuevos = o.slice(0, 10).filter(a => Array.isArray(a) && prodDe(a[0])).map(a => {
+      const it = C.newItem(prodDe(a[0]));
+      Object.assign(it.colores, obj(a[1])); it.extras = obj(a[2]); it.extras_op = obj(a[4]);
+      if (typeof a[3] === 'string' && a[3]) it.variante = a[3];
+      return it;
+    });
+    if (!nuevos.length) return;
+    const cart = C.loadCart();
+    cart.items = nuevos.concat(cart.items).slice(0, 10);   // lo que ya tuviera el visitante no se pierde
+    abrir3dUid = nuevos[0].uid;
+    C.saveCart(cart);
+    C.ev('enlace', { a: 'build-abierta' });
+    C.toast(C.t('comp.abierta'));
+  } catch (e) { /* enlace roto: se ignora */ }
 }
 
 /* =================== Datos auxiliares =================== */
@@ -169,12 +327,49 @@ function renderItems() {
         <p>${C.esc(C.t('ped.vacio'))}</p>
         <a class="btn btn-primary" href="#catalogo">${C.esc(C.t('ped.seguir'))}</a>
       </div>`;
-    $('ped-form').hidden = true;
+    verPaso();
     return;
   }
-  $('ped-form').hidden = false;
+  verPaso();
   const pais = paisDe(cart.pais);
-  box.innerHTML = cart.items.map((it, i) => itemCard(it, i, pais)).join('');
+  pintarLista(box, cart.items.map((it, i) => itemCard(it, i, pais)).join(''));
+  pintarFotos();
+  if (abrir3dUid && lista3d[(cart.items.find(i => i.uid === abrir3dUid) || {}).pid] && !$('pedido').hidden) { const u = abrir3dUid; abrir3dUid = null; ver3d(u); }
+}
+
+/** Pinta las unidades sin tocar la foto de las que tienen el 3D abierto (mover o repintar un iframe lo recarga). */
+function pintarLista(box, html) {
+  const con3d = new Map([...box.querySelectorAll(':scope > article.unit')]
+    .filter(a => tiene3d(a.querySelector('.unit-foto'))).map(a => [a.dataset.uid, a]));
+  if (!con3d.size) { box.innerHTML = html; return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  const nuevos = [...tmp.children], uids = new Set(nuevos.map(n => n.dataset.uid));
+  [...box.childNodes].forEach(n => { if (!(n.nodeType === 1 && con3d.get(n.dataset.uid) === n && uids.has(n.dataset.uid))) n.remove(); });
+  let cursor = box.firstChild;
+  nuevos.forEach(nuevo => {
+    if (cursor && cursor.dataset.uid === nuevo.dataset.uid) {
+      // misma unidad: se queda su foto (con el 3D) y se cambia todo lo demás
+      const cab = cursor.querySelector('.unit-head'), cabNueva = nuevo.querySelector('.unit-head');
+      [...cab.children].forEach(n => { if (!n.classList.contains('unit-foto')) n.remove(); });
+      [...cabNueva.children].forEach(n => { if (!n.classList.contains('unit-foto')) cab.appendChild(n); });
+      [...cursor.children].forEach(n => { if (n !== cab) n.remove(); });
+      [...nuevo.children].forEach(n => { if (n !== cabNueva) cursor.appendChild(n); });
+      cursor = cursor.nextSibling;
+    } else box.insertBefore(nuevo, cursor);
+  });
+}
+
+/** Abre el 3D de una unidad con sus colores y accesorios de ahora. */
+function ver3d(uid) {
+  const caja = $(`foto-${uid}`), it0 = C.loadCart().items.find(i => i.uid === uid);
+  if (!caja || !it0 || !lista3d[it0.pid]) return;
+  abrir3d(caja, prodDe(it0.pid), () => {
+    const it = C.loadCart().items.find(i => i.uid === uid) || it0;
+    const extras = {};
+    Object.keys(it.extras || {}).forEach(t => { extras[t] = true; });
+    return { colores: it.colores, extras };
+  }, 'pedido');
 }
 
 function itemCard(it, i, pais) {
@@ -186,7 +381,11 @@ function itemCard(it, i, pais) {
     const list = coloresDe(part, it);
     const sel = colorElegido(part, it);
     const name = `c-${it.uid}-${part.grupo}`;
-    const sw = list.map(c => {
+    // Primeros colores a la vista (el elegido siempre) y el resto, a un toque.
+    const clave = it.uid + part.grupo, todos = verTodos.has(clave) || list.length <= COLORES_CORTOS + 2;
+    let visibles = todos ? list : list.slice(0, COLORES_CORTOS);
+    if (!visibles.some(c => c.id === sel.id)) visibles = visibles.slice(0, -1).concat(sel);
+    const sw = visibles.map(c => {
       const nm = C.colorName(c);
       const sr = nm + (c.de_serie ? ` (${C.t('cat.de_serie')})` : '');
       return `
@@ -201,6 +400,7 @@ function itemCard(it, i, pais) {
       <fieldset class="part">
         <legend>${C.esc(C.t(part.etiqueta))}</legend>
         <div class="swatches">${sw}</div>
+        ${todos ? '' : `<button type="button" class="ver-todos" data-act="todos" data-uid="${it.uid}" data-grupo="${part.grupo}">${C.esc(C.t('ped.todos_colores', { n: list.length }))}</button>`}
         <p class="chosen" id="ch-${it.uid}-${part.grupo}" aria-live="polite">${C.esc(chosenText(sel))}</p>
       </fieldset>`;
   }).join('');
@@ -231,18 +431,26 @@ function itemCard(it, i, pais) {
   return `
     <article class="unit" data-uid="${it.uid}">
       <div class="unit-head">
-        <img class="unit-thumb" src="img/${C.esc(prod.id)}-1.webp" alt="" width="160" height="90" loading="lazy" decoding="async" onerror="this.remove()">
+        <div class="unit-foto" id="foto-${it.uid}">
+          <img class="unit-thumb" src="img/${C.esc(prod.id)}-1.webp" alt="" width="160" height="90" decoding="async" onerror="this.remove()">
+          <canvas hidden aria-hidden="true"></canvas>
+          <p class="vista-nota" hidden></p>
+          ${lista3d[prod.id] ? `<button type="button" class="ver-3d" data-act="3d" data-uid="${it.uid}">${C.esc(C.t('forja.girar'))}</button>` : ''}
+        </div>
         <h3 class="unit-title" id="u-${it.uid}" tabindex="-1">${n}. ${C.esc(prod.nombre)}</h3>
         <span class="price">${C.esc(C.money(prod.pvp))}</span>
       </div>
       ${variantes || partes || `<p class="colors-line">${C.esc(C.t('cat.colores_serie'))}</p>`}
       ${offline}
       ${extrasHtml(it, prod)}
+      <details class="notas-mas" ${it.nota || notaOblig(it, prod) ? 'open' : ''}>
+        <summary>${C.esc(C.t('ped.notas_abrir'))}</summary>
       <div class="field">
         <label for="n-${it.uid}">${C.esc(C.t('ped.notas'))}</label>
         <textarea id="n-${it.uid}" class="nota" data-uid="${it.uid}" rows="2" maxlength="${max}" aria-describedby="nc-${it.uid}"${notaOblig(it, prod) ? ' aria-required="true" data-oblig="1"' : ''}>${C.esc(it.nota)}</textarea>
         <p class="help" id="nc-${it.uid}">${C.esc(C.t(notaOblig(it, prod) ? 'ped.caracteres_oblig' : 'ped.caracteres', { n: max - it.nota.length }))}</p>
       </div>
+      </details>
       ${montaje}
       <div class="btn-row">
         <button type="button" class="btn btn-ghost btn-sm" data-act="dup" data-uid="${it.uid}" aria-label="${C.esc(C.t('ped.duplicar_aria', { n, nombre: prod.nombre }))}">${C.esc(C.t('ped.duplicar'))}</button>
@@ -450,6 +658,8 @@ function resumenHtml(cart) {
 
   const modo = cart.modo === 'dos_partes' ? 'dos_partes' : 'completo';
   const tax = pais ? (pais.ue ? C.t('precio.ue') : C.t('precio.fuera_ue')) : '';
+  // Lo que suele tardar el transporte con el servicio elegido (solo en los países donde lo hemos medido).
+  const transito = pais && !tot.consultar ? transitoTexto(pais, S.cfg, C.t, pais.envioElegido || 'standard') : '';
   let pago = `${C.t('res.pago')}: ${C.t(modo === 'dos_partes' ? 'pago.dos_partes' : 'pago.completo')}`;
   if (modo === 'dos_partes') {
     const a = Math.ceil(tot.total / 2);
@@ -464,14 +674,20 @@ function resumenHtml(cart) {
         <span class="price">${C.esc(C.money(tot.total))}</span>
       </div>
       ${pais && C.otraMoneda(tot.total, pais.code) ? `<p class="sum-alt"><strong>${C.esc(C.otraMoneda(tot.total, pais.code))}</strong> · ${C.esc(C.notaMoneda(pais.code))}</p>` : ''}
-      ${tax ? `<p class="tax">${C.esc(tax)}${pais && !pais.ue ? ' · ' + C.esc(C.t('precio.aduanas')) : ''}</p>` : ''}
+      ${tax ? `<p class="tax">${C.esc(tax)}${pais && !pais.ue ? ' · ' + C.esc(C.t(pais.aranceles_origen ? 'precio.aduanas_origen' : 'precio.aduanas')) : ''}</p>` : ''}
       <p class="sum-note">${C.esc(pago)}</p>
       <p class="sum-note">${C.esc(plazoTexto(tot.horas))}</p>
+      ${transito ? `<p class="sum-note">${C.esc(transito)}</p>` : ''}
     </div>`;
 }
 
 function renderResumen() {
-  $('resumen').innerHTML = resumenHtml(C.loadCart());
+  const html = resumenHtml(C.loadCart());
+  $('resumen').innerHTML = html;
+  $('resumen-1').innerHTML = html;
+  $('pago-metodo-1').textContent = C.t('pago.hoy_nada');
+  renderBarra();
+  renderConfianza();
   renderEnvio(); // los precios de cada tipo de envío cambian con el número de réplicas
 }
 
@@ -532,6 +748,8 @@ function wire() {
       const out = $(`ch-${uid}-${grupo}`);
       if (out) out.textContent = chosenText(c);
       $('ped-avisos').hidden = true;
+      pintarFotos(uid);
+      enviar3d($(`foto-${uid}`), { tipo: 'visor-color', grupo, color: c.id });
       renderResumen();
     } else if (el.classList.contains('extra-op-sel')) {
       it.extras_op = it.extras_op || {};
@@ -564,6 +782,13 @@ function wire() {
     const cart = C.loadCart();
     const idx = cart.items.findIndex(i => i.uid === b.dataset.uid);
     if (idx < 0) return;
+    if (b.dataset.act === '3d') { ver3d(b.dataset.uid); return; }
+    if (b.dataset.act === 'todos') {
+      verTodos.add(b.dataset.uid + b.dataset.grupo);
+      renderItems();
+      document.querySelector(`input[name="c-${b.dataset.uid}-${b.dataset.grupo}"]:checked`)?.focus({ preventScroll: true });
+      return;
+    }
     if (b.dataset.act === 'extra') {
       const it = cart.items[idx];
       const tipo = b.dataset.tipo;
@@ -573,6 +798,7 @@ function wire() {
       if (n) it.extras[tipo] = n; else delete it.extras[tipo];
       C.saveCart(cart);
       C.ev('extra', { pid: it.pid, tipo, n });
+      enviar3d($(`foto-${it.uid}`), { tipo: 'visor-extra', extra: tipo, on: n > 0 });
       const focusSel = `button[data-act="extra"][data-uid="${it.uid}"][data-tipo="${tipo}"][data-d="${b.dataset.d}"]`;
       renderItems();
       renderResumen();
@@ -604,6 +830,25 @@ function wire() {
     if (f) f.focus();
   });
 
+  $('btn-paso-2').addEventListener('click', () => irPaso(2));
+  // La barra del total se aparta cuando ya se ve el botón grande: un solo amarillo por pantalla.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(en => { $('barra-total').style.visibility = en[0].isIntersecting ? 'hidden' : ''; }, { rootMargin: '0px 0px -70px 0px' }).observe($('btn-paso-2'));
+  }
+  $('btn-barra').addEventListener('click', () => irPaso(2));
+  $('btn-volver-1').addEventListener('click', () => irPaso(1));
+  $('btn-compartir').addEventListener('click', compartir);
+  // En vez de escribir el email dos veces: se enseña a dónde escribiremos y se avisa si el dominio parece mal escrito.
+  $('f-email').addEventListener('input', () => { $('f-email-ok').textContent = ''; });
+  $('f-email').addEventListener('change', revisarEmail);
+  $('f-email-ok').addEventListener('click', e => {
+    const b = e.target.closest('button[data-email]');
+    if (!b) return;
+    $('f-email').value = b.dataset.email;
+    revisarEmail();
+    $('f-telefono').focus();
+  });
+
   $('f-prefijo').addEventListener('input', () => { prefijoTocado = true; });
 
   $('envio-tipo').addEventListener('change', e => {
@@ -612,7 +857,8 @@ function wire() {
     cart.envio = e.target.value === 'premium' ? 'premium' : 'standard';
     C.saveCart(cart);
     C.ev('envio', { tipo: cart.envio });
-    $('resumen').innerHTML = resumenHtml(cart); // sin repintar las opciones, para no perder el foco
+    $('resumen').innerHTML = $('resumen-1').innerHTML = resumenHtml(cart); // sin repintar las opciones, para no perder el foco
+    renderBarra();
   });
 
   document.querySelectorAll('input[name="modo"]').forEach(r => r.addEventListener('change', () => {
@@ -644,7 +890,7 @@ function wire() {
       io.disconnect();
       C.ev('pago_visto', {});
     }, { threshold: 0.6 });
-    io.observe($('pago-metodo'));
+    io.observe($('pago-metodo-1'));
   }
 
   $('btn-copiar-resumen').addEventListener('click', async () => {
@@ -654,6 +900,17 @@ function wire() {
   $('btn-copiar-id').addEventListener('click', async () => {
     if (await C.copyText($('conf-id').textContent)) C.toast(C.t('conf.copiado'));
   });
+}
+
+const DOMINIOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co': 'gmail.com', 'gmaill.com': 'gmail.com', 'gnail.com': 'gmail.com',
+  'gamil.com': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com',
+  'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'iclod.com': 'icloud.com', 'icloud.con': 'icloud.com' };
+function revisarEmail() {
+  const v = $('f-email').value.trim(), out = $('f-email-ok');
+  if (!RE_EMAIL.test(v)) { out.textContent = ''; return; }
+  const [u, d] = v.split('@'), bien = DOMINIOS[d.toLowerCase()];
+  if (!bien) { out.textContent = C.t('datos.email_ok', { email: v }); return; }
+  out.innerHTML = `${C.esc(C.t('datos.email_quiza'))} <button type="button" class="ver-todos" data-email="${C.esc(u + '@' + bien)}">${C.esc(u + '@' + bien)}</button>?`;
 }
 
 /* =================== Validación del formulario =================== */
@@ -679,8 +936,6 @@ function validarFormulario() {
   if (v('f-nombre').length < 2) errs.push(setErr('f-nombre', 'err.requerido'));
   if (!v('f-email')) errs.push(setErr('f-email', 'err.requerido'));
   else if (!RE_EMAIL.test(v('f-email'))) errs.push(setErr('f-email', 'err.email'));
-  if (!v('f-email2')) errs.push(setErr('f-email2', 'err.requerido'));
-  else if (v('f-email2').toLowerCase() !== v('f-email').toLowerCase()) errs.push(setErr('f-email2', 'err.email_distinto'));
   if (!/^\+\d{1,4}$/.test(v('f-prefijo'))) errs.push(setErr('f-prefijo', 'err.prefijo'));
   const digitos = v('f-telefono').replace(/[\s().-]/g, '');
   if (!digitos) errs.push(setErr('f-telefono', 'err.requerido'));
@@ -752,13 +1007,7 @@ async function enviar(e) {
   if (!C.loadCart().items.length) { C.toast(C.t('err.carrito_vacio')); return; }
   // Custom Badge sin explicar: llevamos al cliente a las notas de esa unidad.
   const sinNota = notasQueFaltan(C.loadCart());
-  if (sinNota.length) {
-    const ta = $(`n-${sinNota[0].uid}`);
-    ta.setAttribute('aria-invalid', 'true');
-    C.toast(C.t('err.nota_obligatoria'));
-    ta.focus();
-    return;
-  }
+  if (sinNota.length) { irPaso(1); avisarNota(sinNota[0]); return; }
   C.ev('form_intento', {});
   const errs = validarFormulario();
   mostrarErrores(errs);
@@ -813,7 +1062,11 @@ async function enviar(e) {
   if (code === 'color_no_disponible') {
     // Releemos COLORES y corregimos el carrito antes de que lo reintente.
     S.remote = await C.loadRemote(S.cfg, true);
+    paso = 1;
     refresh();
+    C.toast(C.t('err.color_no_disponible'));
+    window.scrollTo(0, 0);
+    return;
   }
   fallo(code);
 }
@@ -842,6 +1095,8 @@ function confirmar(res, body) {
   $('err-resumen').hidden = true;
 
   $('ped-main').hidden = true;
+  $('barra-total').hidden = true;
+  document.body.classList.remove('con-barra');
   $('confirmacion').hidden = false;
   window.scrollTo(0, 0);
   $('conf-titulo').focus({ preventScroll: true });

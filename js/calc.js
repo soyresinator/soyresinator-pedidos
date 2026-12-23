@@ -123,8 +123,8 @@ export function totales(items, cat, pais, ship) {
 
 /**
  * Días hasta el envío, contados desde el pago:
- * máx(21, ⌈(HORAS_COLA + horas del pedido × 1,08) / HORAS_DIA⌉ + DIAS_PREPARACION).
- * Devuelve null si no hay datos de la cola (entonces se muestra "unas 3 semanas").
+ * máx(cfg.plazo.dias_minimo (14), ⌈(HORAS_COLA + horas del pedido × 1,08) / HORAS_DIA⌉ + DIAS_PREPARACION).
+ * Devuelve null si no hay datos de la cola (entonces se muestra "unas 2 semanas").
  */
 export function plazoDias(horasPedido, remote, cfg) {
   if (!remote || !remote.ok) return null;
@@ -136,4 +136,29 @@ export function plazoDias(horasPedido, remote, cfg) {
   const prepN = Number(remote.dias_preparacion);
   const prep = Number.isFinite(prepN) ? prepN : p.dias_preparacion_defecto;
   return Math.max(p.dias_minimo, Math.ceil((cola + horasPedido * p.factor_horas) / hd) + prep);
+}
+
+/**
+ * Días de transporte orientativos [mín, máx] a un país, de cfg.transito (data/config.json; medidos en envíos reales).
+ * Un país con dos servicios (EE. UU.) guarda un rango por servicio: { standard: [a, b], premium: [a, b] }.
+ * Devuelve null si no hay dato: entonces no se dice nada del transporte (no se inventa un rango).
+ */
+export function transitoDias(pais, cfg, envio) {
+  const d = pais && cfg && cfg.transito ? cfg.transito[pais.code] : null;
+  const r = Array.isArray(d) ? d : (d ? d[envio || 'standard'] : null);
+  return Array.isArray(r) && r.length === 2 && r[0] > 0 && r[1] >= r[0] ? r : null;
+}
+
+/**
+ * Frase del transporte ("Usually 7 to 13 days in transit.") o '' si no hay dato. `t` es la función de textos (C.t).
+ * Con `envio` (servicio ya elegido en el pedido), el rango de ese servicio. Sin él (fichas: el precio que se ve es
+ * el del servicio de serie), el rango del servicio de serie y, entre paréntesis, el de la alternativa si la hay.
+ */
+export function transitoTexto(pais, cfg, t, envio) {
+  const r = transitoDias(pais, cfg, envio);
+  if (!r) return '';
+  const alt = !envio && pais.alternativa ? transitoDias(pais, cfg, pais.alternativa.id) : null;
+  return alt
+    ? t('plazo.transito_alt', { min: r[0], max: r[1], min2: alt[0], max2: alt[1], servicio: pais.alternativa.servicio })
+    : t('plazo.transito', { min: r[0], max: r[1] });
 }

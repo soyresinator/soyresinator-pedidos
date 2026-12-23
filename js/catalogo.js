@@ -1,12 +1,14 @@
 // Soy Resinator · catálogo (index.html). Arranca también la vista de pedido.
 import * as C from './core.js?v=20261129';
-import * as P from './carrito.js?v=20261206';
-import { plazoDias } from './calc.js?v=20261206';
+import * as P from './carrito.js?v=20270110';
+import { plazoDias, totales, transitoTexto } from './calc.js?v=20270110';
+import { visores, abrir3d } from './visor-clasico.js?v=20270110';
 
 const state = {
   cfg: null, cat: null, ship: null, serie: [],
   remote: { ok: false },
   resenas: null,
+  v3d: {},          // visor3d/visores.json: réplicas con modelo 3D
   abiertos: true
 };
 
@@ -38,6 +40,7 @@ async function main() {
   render();
   P.initPedido(state);
   paintFloat();
+  visores().then(j => { state.v3d = j || {}; pintar3d(); });
 
   document.addEventListener('sr:lang', () => { fillCountries(); paintPriceNote(); render(); });
   document.addEventListener('sr:pais', () => { fillCountries(); paintPriceNote(); render(); });
@@ -116,6 +119,7 @@ async function cargarResenas() {
     if (!r || !r.ok) return;
     state.resenas = r;
     render();
+    P.onRemote();
     pintarResenas();
     document.addEventListener('sr:lang', pintarResenas);
   } catch (e) { /* sin reseñas: no se enseña nada */ }
@@ -212,7 +216,7 @@ function paintPriceNote() {
   const note = document.getElementById('precio-nota');
   if (!p) note.textContent = C.t('precio.sin_pais');
   else if (p.ue) note.textContent = '';
-  else note.textContent = C.t('precio.aduanas');
+  else note.textContent = C.t(p.aranceles_origen ? 'precio.aduanas_origen' : 'precio.aduanas');
   // con moneda propia: se cobra en euros y su importe es orientativo
   const nm = p ? C.notaMoneda(p.code) : '';
   if (nm) note.textContent = (note.textContent ? note.textContent + ' ' : '') + nm;
@@ -260,11 +264,25 @@ function render() {
     img.addEventListener('error', () => img.remove(), { once: true });
   });
   box.querySelectorAll('.media').forEach(carrusel);
+  pintar3d();
   box.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => add(b.dataset.add)));
   box.querySelectorAll('details.card-more').forEach(d => d.addEventListener('toggle', () => {
     if (d.open) C.ev('detalles', { pid: (d.closest('article.card') || { id: 'p-' }).id.slice(2) });
   }));
   box.querySelectorAll('.col-nav a').forEach(a => a.addEventListener('click', () => C.ev('ir_coleccion', { col: a.hash.slice(5) })));
+}
+
+/** Botón «Girar en 3D» sobre la foto de las réplicas con modelo. El 3D solo se carga al pulsarlo. */
+function pintar3d() {
+  document.querySelectorAll('#colecciones article.card').forEach(card => {
+    const pid = card.id.slice(2), media = card.querySelector('.media');
+    if (!state.v3d[pid] || !media || media.querySelector('.ver-3d')) return;
+    if ((state.cat.productos.find(p => p.id === pid) || {}).accesorio) return;   // los accesorios, solo con foto
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ver-3d'; b.textContent = C.t('forja.girar');
+    b.addEventListener('click', () => abrir3d(media, state.cat.productos.find(p => p.id === pid), () => ({}), 'catalogo'));
+    media.appendChild(b);
+  });
 }
 
 /** Productos seguidos con el mismo "fila" (p. ej. las ediciones del Heavy Bolt) van juntos:
@@ -301,9 +319,15 @@ function card(p, tax) {
   // Fecha estimada si paga hoy: cola real de la app + horas de esta réplica (misma regla que el carrito).
   // Sin datos de la cola o con la forja cerrada, no se muestra.
   const dias = state.abiertos ? plazoDias(p.horas, state.remote, state.cfg) : null;
+  // Precio en su puerta: réplica + envío a su país, sin tener que añadirla para saberlo.
+  const dest = paisActual();
+  // Tras la fecha de salida, lo que suele tardar el transporte a su país (solo donde lo hemos medido).
+  const transito = transitoTexto(dest, state.cfg, C.t);
   const plazo = dias === null ? '' : `<p class="eta-line">${C.esc(C.t('cat.plazo', {
     fecha: new Date(Date.now() + dias * 86400000).toLocaleDateString(C.locale(), { day: 'numeric', month: 'long' })
-  }))}</p>`;
+  }) + (transito ? '. ' + transito : ''))}</p>`;
+  const tot = dest ? totales([{ pid: p.id }], state.cat, dest, state.ship) : null;
+  const puerta = tot && !tot.consultar ? `<p class="puerta-line">${C.esc(C.t('cat.puerta', { envio: C.money(tot.envio), pais: C.countryName(dest) }))} <strong>${C.esc(C.money(tot.total))}${C.otraMoneda(tot.total, dest.code) ? ' (' + C.esc(C.otraMoneda(tot.total, dest.code)) + ')' : ''}</strong></p>` : '';
   const extras = (p.extras || []).length
     ? `<p class="extras-line">${C.esc(C.t('cat.extras', { precio: C.money(Math.min(...p.extras.map(e => e.pvp))) }))}</p>` : '';
   // Área privada: una línea justo antes del botón (sin manual de montaje, no lo menciona).
@@ -320,8 +344,8 @@ function card(p, tax) {
         <div class="slides" tabindex="-1">
           <img data-ph src="img/${p.id}-1.webp" alt="${C.esc(p.nombre)}" loading="lazy" decoding="async" width="1200" height="675">
           ${(p.fotos_extra || []).map(f => `<img src="img/${C.esc(f)}" alt="${C.esc(p.nombre)}" loading="lazy" decoding="async" width="1200" height="675">`).join('')}
-          <a class="slide-ficha" href="img/${p.id}-2.webp?v=169" target="_blank" rel="noopener" aria-label="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}">
-            <img data-ficha src="img/${p.id}-2.webp?v=169" alt="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}" loading="lazy" decoding="async" width="1600" height="900">
+          <a class="slide-ficha" href="img/${p.id}-2.webp?v=170" target="_blank" rel="noopener" aria-label="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}">
+            <img data-ficha src="img/${p.id}-2.webp?v=170" alt="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}" loading="lazy" decoding="async" width="1600" height="900">
           </a>
         </div>
         <button class="slide-btn prev" type="button" data-dir="-1" aria-label="${C.esc(C.t('cat.foto_ant'))}" hidden>‹</button>
@@ -337,6 +361,7 @@ function card(p, tax) {
           ${C.otraMoneda(p.pvp, C.loadCart().pais) ? `<span class="price-alt">${C.esc(C.otraMoneda(p.pvp, C.loadCart().pais))}</span>` : ''}
           ${tax ? `<span class="tax">${C.esc(tax)}</span>` : ''}
         </div>
+        ${puerta}
         ${plazo}
         ${colors}
         <details class="card-more">
