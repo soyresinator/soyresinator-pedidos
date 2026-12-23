@@ -1,9 +1,9 @@
 // Soy Resinator · vista de pedido (#pedido en index.html)
 // Tarjeta por unidad, datos y envío, pago, resumen, envío al Apps Script y confirmación.
 import * as C from './core.js?v=20261129';
-import { totales, plazoDias, extrasDe, conEnvio, opcionExtra, transitoTexto } from './calc.js?v=20270110';
+import { totales, plazoDias, extrasDe, conEnvio, opcionExtra, transitoTexto } from './calc.js?v=20270111';
 import { pintarColor } from './vista-color.js?v=20261223';
-import { visores, abrir3d, enviar3d, tiene3d } from './visor-clasico.js?v=20270110';
+import { visores, abrir3d, enviar3d, tiene3d } from './visor-clasico.js?v=20270111';
 
 const $ = id => document.getElementById(id);
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

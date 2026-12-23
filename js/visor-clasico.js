@@ -32,10 +32,11 @@ export function abrir3d(caja, prod, inicial, donde) {
   const marco = document.createElement('iframe');
   marco.className = 'v3d-marco';
   marco.title = C.t('vit.visor_titulo', { nombre: prod.nombre });
-  marco.src = `visor3d/visor.html?p=${encodeURIComponent(prod.id)}&escena=1&v=20270110`;
+  marco.src = `visor3d/visor.html?p=${encodeURIComponent(prod.id)}&escena=1&v=20270111`;
   const capa = document.createElement('div');
   capa.className = 'v3d-capa';
   capa.innerHTML = `
+    <div class="v3d-carga" role="status"><span>${C.esc(C.t('v3d.cargando'))}</span><div class="v3d-barra"><i></i></div></div>
     <p class="v3d-nota" hidden>${C.esc(C.t('forja.render3d'))}</p>
     <p class="v3d-pista" hidden>${C.esc(C.t('v3d.pista'))}</p>
     <div class="v3d-zoom" hidden>
@@ -82,6 +83,11 @@ window.addEventListener('message', ev => {
   vivos.forEach((x, c) => { if (x.marco.contentWindow === ev.source) { caja = c; v = x; } });
   if (!v) return;
   if (ev.data.tipo === 'visor-error') { fallo(caja); return; }
+  if (ev.data.tipo === 'visor-progreso') {   // la barra pasa de «en marcha» a medir la descarga real
+    const b = v.capa.querySelector('.v3d-barra');
+    b.classList.add('medida'); b.firstElementChild.style.width = Math.round(Math.min(1, Number(ev.data.f) || 0) * 100) + '%';
+    return;
+  }
   if (ev.data.tipo === 'visor-zoom') {
     v.capa.querySelector('.v3d-pista').hidden = true; v.capa.querySelector('.v3d-reset').hidden = false;
     if (!v.zoom) { v.zoom = true; C.ev('visor3d', { pid: v.pid, a: 'zoom', donde: v.donde }); }
