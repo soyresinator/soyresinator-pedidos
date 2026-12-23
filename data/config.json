@@ -17,10 +17,16 @@
   "nota_max": 500,
   "stock_minimo_g": 200,
   "plazo": {
-    "dias_minimo": 21,
+    "dias_minimo": 14,
     "factor_horas": 1.08,
     "horas_dia_defecto": 16,
     "dias_preparacion_defecto": 2
+  },
+  "transito": {
+    "DE": [7, 13],
+    "BE": [7, 13],
+    "GB": [13, 15],
+    "US": { "standard": [15, 20], "premium": [7, 17] }
   },
   "timeout_ms": 8000
 }

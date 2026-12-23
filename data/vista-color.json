@@ -1,0 +1,13 @@
+{
+  "_nota": "Vista de color en el pedido: qué zona de img/<id>-1.webp se tiñe al elegir color en cada parte. h = tono (0-360, puede cruzar el 0), s = saturación mínima, v = brillo mínimo, caja = [x0,y0,x1,y1] en tanto por uno. Si una réplica no está aquí, se enseña la foto sin cambios.",
+  "trooper-las-rifle": { "dorado": { "h": [36, 58], "s": 0.55, "v": 0.45, "caja": [0.44, 0.38, 0.58, 0.52] }, "verde": { "h": [58, 105], "s": 0.16, "v": 0.12, "caja": [0.3, 0.3, 0.8, 0.62] } },
+  "founders-bolt": { "rojo": { "h": [345, 14], "s": 0.55, "v": 0.2, "caja": [0.25, 0.22, 0.75, 0.52] } },
+  "founders-bolt-pistol": { "rojo": { "h": [345, 14], "s": 0.55, "v": 0.2, "caja": [0.3, 0.2, 0.68, 0.58] } },
+  "pulse-carabine": { "dorado": { "h": [30, 58], "s": 0.5, "v": 0.3, "caja": [0.63, 0.3, 0.74, 0.62] }, "rojo": { "h": [325, 12], "s": 0.45, "v": 0.2, "caja": [0.44, 0.28, 0.8, 0.72] } },
+  "las-pistol": { "verde": { "h": [55, 165], "s": 0.07, "v": 0.09, "caja": [0.28, 0.24, 0.78, 0.58] } },
+  "pulse-long-shot": { "principal": { "h": [28, 70], "s": 0.12, "v": 0.22, "caja": [0.08, 0.36, 0.92, 0.6] } },
+  "heavy-bolt-wolf": { "principal": { "h": [190, 230], "s": 0.22, "v": 0.1, "caja": [0.22, 0.17, 0.78, 0.46] } },
+  "heavy-bolt-ultrasea": { "principal": { "h": [205, 245], "s": 0.45, "v": 0.08, "caja": [0.22, 0.17, 0.78, 0.5] } },
+  "heavy-bolt-emberdrakes": { "principal": { "h": [95, 165], "s": 0.4, "v": 0.08, "caja": [0.22, 0.17, 0.78, 0.6] } },
+  "cavalry-trench-spear": { "verde": { "h": [52, 100], "s": 0.18, "v": 0.12, "caja": [0.78, 0.36, 0.88, 0.58] }, "cobre": { "h": [350, 26], "s": 0.45, "v": 0.1, "caja": [0.25, 0.42, 0.42, 0.6] } }
+}

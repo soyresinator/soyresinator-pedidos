@@ -268,6 +268,25 @@
       "partes": []
     },
     {
+      "id": "founders-bolt-blackcrusaders",
+      "nombre": "Founders Bolt Black Crusaders",
+      "modelo": "bolter-pf-bc",
+      "id_replica": "BOLTER-PF-BC",
+      "coleccion": "iron-crusade",
+      "pvp": 220,
+      "especial": true,
+      "incluye": ["inc.kit", "inc.balas4"],
+      "horas": 56.7,
+      "volumen": 3,
+      "extras": [
+        { "tipo": "bala", "id_replica": "BALAS-X4", "pvp": 3, "horas": 1.7 },
+        { "tipo": "cargador", "id_replica": "CARGADOR-BOLTER-PF", "pvp": 30, "horas": 7.97 },
+        { "tipo": "stand", "id_replica": "STAND", "pvp": 30, "horas": 6.97, "opcion_defecto": "bolt" }
+      ],
+      "caja": "larga",
+      "partes": []
+    },
+    {
       "id": "heavybolt-pistol",
       "nombre": "Heavy Bolt Pistol",
       "modelo": "pistola-primaris",
