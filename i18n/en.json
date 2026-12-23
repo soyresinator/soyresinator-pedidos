@@ -425,6 +425,7 @@
   "forja.extras_t": "Add accessories",
   "forja.girar": "Turn it in 3D",
   "forja.render3d": "3D render",
+  "v3d.cargando": "Loading the 3D view…",
   "v3d.foto": "Back to photo",
   "v3d.pista": "Swipe to turn it · tap a detail to zoom in",
   "v3d.acercar": "Zoom in",
