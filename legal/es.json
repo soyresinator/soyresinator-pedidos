@@ -120,7 +120,7 @@
       {
         "h": "Plazos",
         "p": [
-          "Todos los plazos se cuentan desde la fecha del pago, o del primer pago si pagas en dos partes. Nuestro plazo ideal de envío son 3 semanas desde ese momento; la web te da una estimación según nuestra cola de impresión.",
+          "Todos los plazos se cuentan desde la fecha del pago, o del primer pago si pagas en dos partes. Nuestro plazo ideal de envío son 2 semanas desde ese momento; la web te da una estimación según nuestra cola de impresión.",
           "La fecha estimada se fija al recibir tu pago. Si algo la retrasa, te avisamos."
         ]
       },
@@ -258,7 +258,7 @@
       {
         "h": "¿Cuánto tarda?",
         "p": [
-          "Unas 3 semanas desde el pago (o el primer pago). Al hacer el pedido, la web te muestra una fecha estimada según nuestra cola de impresión."
+          "Unas 2 semanas desde el pago (o el primer pago). Al hacer el pedido, la web te muestra una fecha estimada según nuestra cola de impresión."
         ]
       },
       {
@@ -289,7 +289,7 @@
       {
         "h": "Plazo de fabricación y envío",
         "p": [
-          "Imprimimos cada réplica por encargo. Nuestro plazo ideal de envío es de unas 3 semanas desde el pago, o el primer pago si pagas en dos partes. Al hacer el pedido, la web te muestra una fecha estimada según nuestra cola de impresión."
+          "Imprimimos cada réplica por encargo. Nuestro plazo ideal de envío es de unas 2 semanas desde el pago, o el primer pago si pagas en dos partes. Al hacer el pedido, la web te muestra una fecha estimada según nuestra cola de impresión."
         ]
       },
       {
