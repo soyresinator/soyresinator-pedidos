@@ -11,7 +11,7 @@
   "verde-hierba":   { "hex": "#61C680", "r": 0.75, "fuente": "Bambu PLA Matte Grass Green" },
   "verde-oscuro":   { "hex": "#68724D", "r": 0.75, "fuente": "Bambu PLA Matte Dark Green (AMS)" },
   "azul-marino":    { "hex": "#0078BF", "r": 0.75, "fuente": "Bambu PLA Matte Marine Blue" },
-  "azul":           { "hex": "#0A2989", "r": 0.5,  "fuente": "Bambu PLA Basic Blue" },
+  "azul":           { "hex": "#0A2989", "r": 0.75, "fuente": "Bambu PLA Basic Blue" },
   "marron-oscuro":  { "hex": "#7D6556", "r": 0.75, "fuente": "Bambu PLA Matte Dark Brown (AMS)" },
   "rosa-sakura":    { "hex": "#E8AFCF", "r": 0.75, "fuente": "Bambu PLA Matte Sakura Pink" },
   "azul-oscuro":    { "hex": "#042F56", "r": 0.75, "fuente": "Bambu PLA Matte Dark Blue" },

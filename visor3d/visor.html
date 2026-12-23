@@ -98,6 +98,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // visores.json: por producto { glb, partes: {grupo del catálogo: [piezas]}, serie: {pieza: color},
 //   extras: [{tipo, n, malla: grupo(s) que se ven con el extra, alterna: grupo(s) que se ven sin él}] }
@@ -152,7 +153,7 @@ function coloresParaParte(p) {
 // tono del filamento real (tonos.json) por encima del HEX de COLORES
 colores.colores.forEach(c => {
   const t = (tonos.colores || {})[c.id] || (tonos.nuevos || {})[c.id] || {};
-  PALETA[c.id] = { n: c.nombres.es, c: t.hex || c.hex, m: t.m ?? 0, r: t.r ?? 0.6, ...(t.m === undefined ? ACABADO[c.id] || {} : {}) };
+  PALETA[c.id] = { n: c.nombres.es, c: t.hex || c.hex, m: t.m ?? 0, r: t.r ?? 0.75, ...(t.m === undefined ? ACABADO[c.id] || {} : {}) };
 });
 // réplicas sin partes en el catálogo (prueba): visores.json puede definirlas
 if (!(producto.partes || []).length && cfg.partes_def) producto.partes = cfg.partes_def;
@@ -175,7 +176,7 @@ const EXTRAS = (cfg.extras || []).map(x => {   // x.glb: el accesorio viene en s
 }).filter(x => (producto.extras || []).some(y => y.tipo === x.tipo));
 
 // versión de los modelos: se sube al cambiar un GLB para que el navegador no use la copia guardada
-const conV = f => f + '?v=20270110';
+const conV = f => f + '?v=20270111';
 // ---------- escena ----------
 const lienzo = document.getElementById('lienzo');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -207,6 +208,12 @@ const mallas = {};
 const eleccion = {};          // grupo → clave de color
 let hover = null, parpadeo = { grupo: null, t: 0 };
 
+// Las caras planas de los GLB traen normales promediadas con sus biseles y, según el ángulo, se veían los triángulos.
+// Se recalculan: liso dentro de cada cara y arista viva a partir de 30°.
+function material(o) {
+  o.geometry = toCreasedNormals(o.geometry, Math.PI / 6);
+  o.material = new THREE.MeshStandardMaterial();
+}
 function aplicar(malla, clave) {
   const p = PALETA[clave] || FIJOS[clave] || PALETA['gris-titan'];
   malla.material.color.set(p.c); malla.material.metalness = p.m; malla.material.roughness = p.r;
@@ -242,7 +249,7 @@ async function extraSuelto(x) {
     sueltos[x.tipo] = new THREE.Group(); raiz.add(sueltos[x.tipo]);
     try {
       const gltf = await new Promise((ok, mal) => cargador.load(conV(x.glb), ok, undefined, mal));
-      gltf.scene.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshStandardMaterial(); aplicar(o, (x.serie || {})[pieza(o.name || o.parent.name)] || 'negro'); } });
+      gltf.scene.traverse(o => { if (o.isMesh) { material(o); aplicar(o, (x.serie || {})[pieza(o.name || o.parent.name)] || 'negro'); } });
       const giro = THREE.MathUtils.degToRad(x.giroY || 0), p = new THREE.Vector3().fromArray(x.pos || [0, 0, 0]);
       const g = sueltos[x.tipo]; g.add(gltf.scene);
       g.rotation.y = -giro; g.position.copy(p.applyAxisAngle(new THREE.Vector3(0, 1, 0), -giro).multiplyScalar(-1));
@@ -311,7 +318,7 @@ let soporteActual = null;
 async function base(version) {
   if (!bases[version]) {
     const gltf = await new Promise((ok, mal) => cargador.load(conV(cfg.bases[version]), ok, undefined, mal));
-    gltf.scene.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshStandardMaterial(); aplicar(o, (cfg.serie || {})[pieza(o.name)] || 'negro'); } });
+    gltf.scene.traverse(o => { if (o.isMesh) { material(o); aplicar(o, (cfg.serie || {})[pieza(o.name)] || 'negro'); } });
     raiz.add(gltf.scene); bases[version] = gltf.scene;
   }
   Object.entries(bases).forEach(([k, g]) => { g.visible = k === version; });
@@ -332,7 +339,7 @@ async function montar(s) {
     g.traverse(o => {
       if (!o.isMesh) return;
       const id = o.name || o.parent.name;
-      o.material = new THREE.MeshStandardMaterial();
+      material(o);
       aplicar(o, colorParte[pieza(id)] || (v.serie || {})[pieza(id)] || 'gris-titan');
       if (ocultos.includes(grupoDe(id))) o.visible = false;   // sin extras (asa, culata, tambor)
     });
@@ -347,7 +354,7 @@ cargador.load(conV(cfg.glb), gltf => {
     modelo.traverse(o => {
       if (!o.isMesh) return;
       const id = o.name || o.parent.name;
-      o.material = new THREE.MeshStandardMaterial();
+      material(o);
       mallas[id] = o;
       if (!parteDeMalla[id]) aplicar(o, (cfg.serie || {})[pieza(id)] || 'gris-titan');
     });
@@ -359,7 +366,9 @@ cargador.load(conV(cfg.glb), gltf => {
     PARTES.forEach(pintarParte);
     document.getElementById('carga').remove();
     if (cfg.soporte) montar(cfg.soporte[0]);
-  }, undefined, e => { document.getElementById('carga').textContent = 'No se pudo cargar el modelo'; console.error(e); if (parent !== window) parent.postMessage({ tipo: 'visor-error' }, location.origin); });
+  }, ev => {   // avance de la descarga, para la barra de carga de la página
+    if (parent !== window && ev.lengthComputable && ev.total) parent.postMessage({ tipo: 'visor-progreso', f: ev.loaded / ev.total }, location.origin);
+  }, e => { document.getElementById('carga').textContent = 'No se pudo cargar el modelo'; console.error(e); if (parent !== window) parent.postMessage({ tipo: 'visor-error' }, location.origin); });
 
 if (cfg.soporte) {
   const sec = document.getElementById('partes');
