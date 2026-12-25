@@ -260,7 +260,7 @@ async function extraSuelto(x) {
 }
 
 const cargador = new GLTFLoader()
-  .setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/'));
+  .setDRACOLoader(new DRACOLoader().setDecoderPath('../js/lib/draco/'));
 const raiz = new THREE.Group(); scene.add(raiz);
 // encaja en la vista todo lo visible del grupo (modelo + réplica sobre el soporte)
 function encuadrar() {
@@ -410,6 +410,7 @@ renderer.domElement.addEventListener('pointermove', ev => {
   if (p) etiqueta.textContent = p.nombre;
 });
 function enfocar(grupo) {
+  if (parent !== window) parent.postMessage({ tipo: 'visor-parte', grupo }, location.origin);   // el editor enseña los colores de esa pieza
   parpadeo = { grupo, t: performance.now() }; controls.autoRotate = false;
   const sec = document.getElementById('parte-' + grupo);
   sec.classList.add('activa'); setTimeout(() => sec.classList.remove('activa'), 1200);
@@ -511,10 +512,10 @@ if (ESCENA) {
   // Luz de escaparate: la principal y el relleno van con la cámara, así la cara que mira el cliente está siempre
   // iluminada de frente y de lado (se leen los relieves); la luz fija del mundo queda como contraluz.
   scene.add(camera);
-  const clave = new THREE.DirectionalLight(0xffffff, 1.7); clave.position.set(-1.6, 1.8, 1.2); camera.add(clave);
+  const clave = new THREE.DirectionalLight(0xffffff, 1.3); clave.position.set(-1.6, 1.8, 1.2); camera.add(clave);
   const relleno = new THREE.DirectionalLight(0xfff0dc, 0.45); relleno.position.set(2.2, -0.4, 1); camera.add(relleno);
   luz.intensity = 0.7; hemi.intensity = 0.35;
-  scene.environmentIntensity = 1.0; renderer.toneMappingExposure = 0.95;
+  scene.environmentIntensity = 1.0; renderer.toneMappingExposure = 0.86;   // medido 24/12: el tono medio en pantalla casi igual al de la muestra (antes, un 10 % más claro)
   window.addEventListener('message', ev => {
     if (ev.origin !== location.origin || !ev.data) return;
     if (ev.data.tipo === 'visor-color') {
@@ -527,6 +528,13 @@ if (ESCENA) {
       x.on = !!ev.data.on; visibilidad(); extraSuelto(x);
     } else if (ev.data.tipo === 'visor-zoom') {
       acercarA(Number(ev.data.f) || 1);
+    } else if (ev.data.tipo === 'visor-foto') {   // imagen de la réplica como ha quedado, para la tarjeta del pedido
+      const r = renderer.getPixelRatio();
+      renderer.setPixelRatio(1); renderer.setSize(800, 450, false); camera.aspect = 16 / 9; camera.updateProjectionMatrix(); reencuadrar();
+      parpadeo.grupo = null; hover = null; resaltar(); renderer.render(scene, camera);
+      let url = ''; try { url = renderer.domElement.toDataURL('image/webp', 0.8); } catch (e) { /* sin foto */ }
+      renderer.setPixelRatio(r); ajustar(); reencuadrar();
+      ev.source.postMessage({ tipo: 'visor-foto', url }, location.origin);
     } else if (ev.data.tipo === 'visor-reset') {
       reencuadrar(); controls.autoRotate = true;
     }
