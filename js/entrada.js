@@ -23,7 +23,7 @@ export async function entrada(S, pedir) {
   try {
     const [T, visores, tonos] = await Promise.all([
       import('./lib/forja-three.js?v=' + V),
-      fetch('visor3d/visores.json?v=20261223').then(r => r.json()),
+      fetch('visor3d/visores.json?v=20270115').then(r => r.json()),
       fetch('visor3d/tonos.json').then(r => r.json())
     ]);
     const forja = montar(T, caja, S, visores, tonos);
@@ -224,7 +224,7 @@ function montar(T, caja, S, visores, tonos) {
     const mio = ++turno;
     const v = visores[p.id];
     if (!v) throw new Error('sin modelo: ' + p.id);
-    if (!cache[p.id]) cache[p.id] = new Promise((ok, mal) => cargador.load('visor3d/' + v.glb + '?v=20270111', ok,
+    if (!cache[p.id]) cache[p.id] = new Promise((ok, mal) => cargador.load('visor3d/' + v.glb + '?v=20270115', ok,
       e => avance(e.total ? Math.min(1, e.loaded / e.total) : Math.min(.9, e.loaded / 1.4e6)), mal)).catch(e => { delete cache[p.id]; throw e; });
     const gltf = await cache[p.id];
     if (mio !== turno) return;

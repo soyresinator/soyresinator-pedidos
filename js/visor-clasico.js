@@ -6,7 +6,7 @@ import * as C from './core.js?v=20261129';
 let lista = null;
 /** visor3d/visores.json (una vez). Sin fichero o sin WebGL: {} y no se ofrece el 3D. */
 export function visores() {
-  if (!lista) lista = puede3d() ? fetch('visor3d/visores.json?v=20261223').then(r => r.json()).catch(() => ({})) : Promise.resolve({});
+  if (!lista) lista = puede3d() ? fetch('visor3d/visores.json?v=20270115').then(r => r.json()).catch(() => ({})) : Promise.resolve({});
   return lista;
 }
 function puede3d() {
@@ -32,7 +32,7 @@ export function abrir3d(caja, prod, inicial, donde) {
   const marco = document.createElement('iframe');
   marco.className = 'v3d-marco';
   marco.title = C.t('vit.visor_titulo', { nombre: prod.nombre });
-  marco.src = `visor3d/visor.html?p=${encodeURIComponent(prod.id)}&escena=1&v=20270114`;
+  marco.src = `visor3d/visor.html?p=${encodeURIComponent(prod.id)}&escena=1&v=20270115`;
   const capa = document.createElement('div');
   capa.className = 'v3d-capa';
   capa.innerHTML = `

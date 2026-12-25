@@ -3,7 +3,7 @@
 // se enseña antes la lista con sus precios y la salida «solo la réplica».
 import * as C from './core.js?v=20261129';
 import { extrasDe, opcionExtra } from './calc.js?v=20270111';
-import { visores, abrir3d, cerrar3d, enviar3d } from './visor-clasico.js?v=20270114';
+import { visores, abrir3d, cerrar3d, enviar3d } from './visor-clasico.js?v=20270115';
 
 let d = null;        // <dialog>
 let E = null;        // sesión abierta: { S, prod, it, uid, antes, vista, parte, revisa }
