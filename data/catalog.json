@@ -102,10 +102,10 @@
           "grupo": "metalicos",
           "etiqueta": "parte.detalles_metalicos",
           "gramos": 571,
-          "de_serie": "gris-titan",
-          "opciones": ["gris-titan", "dorado"],
+          "de_serie": "dorado",
+          "opciones": ["dorado", "gris-titan"],
           "placas": [2, 3, 4, 11, 12],
-          "filamento_serie": "FIL-SILK-GREYTITAN"
+          "filamento_serie": "FIL-SILK-GOLD"
         }
       ]
     },
