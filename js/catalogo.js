@@ -1,14 +1,14 @@
 // Soy Resinator · catálogo (index.html). Arranca también la vista de pedido.
 import * as C from './core.js?v=20261129';
-import * as P from './carrito.js?v=20270111';
+import * as P from './carrito.js?v=20270114';
 import { plazoDias, totales, transitoTexto } from './calc.js?v=20270111';
-import { visores, abrir3d } from './visor-clasico.js?v=20270111';
+import { entrada } from './entrada.js?v=20270114';
+import { abrirEditor, editable, textoAbrir } from './editor.js?v=20270114';
 
 const state = {
   cfg: null, cat: null, ship: null, serie: [],
   remote: { ok: false },
   resenas: null,
-  v3d: {},          // visor3d/visores.json: réplicas con modelo 3D
   abiertos: true
 };
 
@@ -40,7 +40,7 @@ async function main() {
   render();
   P.initPedido(state);
   paintFloat();
-  visores().then(j => { state.v3d = j || {}; pintar3d(); });
+  entrada(state, personalizar);   // no se espera: la página sigue aunque el 3D tarde o falle
 
   document.addEventListener('sr:lang', () => { fillCountries(); paintPriceNote(); render(); });
   document.addEventListener('sr:pais', () => { fillCountries(); paintPriceNote(); render(); });
@@ -54,6 +54,7 @@ async function main() {
     state.abiertos = !(state.remote.pedidos_abiertos === false || state.remote.pedidos_abiertos === 'no');
     render();
     P.onRemote();
+    document.dispatchEvent(new CustomEvent('sr:remoto'));   // colores y estado de la forja ya disponibles
   }
   await resenasP;
 }
@@ -264,25 +265,12 @@ function render() {
     img.addEventListener('error', () => img.remove(), { once: true });
   });
   box.querySelectorAll('.media').forEach(carrusel);
-  pintar3d();
   box.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => add(b.dataset.add)));
+  box.querySelectorAll('[data-editor]').forEach(b => b.addEventListener('click', () => personalizar(b.dataset.editor)));
   box.querySelectorAll('details.card-more').forEach(d => d.addEventListener('toggle', () => {
     if (d.open) C.ev('detalles', { pid: (d.closest('article.card') || { id: 'p-' }).id.slice(2) });
   }));
   box.querySelectorAll('.col-nav a').forEach(a => a.addEventListener('click', () => C.ev('ir_coleccion', { col: a.hash.slice(5) })));
-}
-
-/** Botón «Girar en 3D» sobre la foto de las réplicas con modelo. El 3D solo se carga al pulsarlo. */
-function pintar3d() {
-  document.querySelectorAll('#colecciones article.card').forEach(card => {
-    const pid = card.id.slice(2), media = card.querySelector('.media');
-    if (!state.v3d[pid] || !media || media.querySelector('.ver-3d')) return;
-    if ((state.cat.productos.find(p => p.id === pid) || {}).accesorio) return;   // los accesorios, solo con foto
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ver-3d'; b.textContent = C.t('forja.girar');
-    b.addEventListener('click', () => abrir3d(media, state.cat.productos.find(p => p.id === pid), () => ({}), 'catalogo'));
-    media.appendChild(b);
-  });
 }
 
 /** Productos seguidos con el mismo "fila" (p. ej. las ediciones del Heavy Bolt) van juntos:
@@ -307,12 +295,11 @@ function card(p, tax) {
   const includes = p.incluye.map(k => `<li>${C.esc(C.t(k))}</li>`).join('');
   let colors;
   if (p.partes.length) {
-    const dots = p.partes.map(pt => {
-      const c = C.coloresParaParte(pt, state.remote, state.serie)[0];
-      return `<span class="dot" style="background:${C.esc(c.hex)}" aria-hidden="true"></span>`;
-    }).join('');
+    // La paleta de verdad, a la vista: se toca y abre el editor en 3D.
+    const cs = C.coloresParaParte(p.partes[0], state.remote, state.serie, state.cfg.stock_minimo_g);
     const names = p.partes.map(pt => C.t(pt.etiqueta)).join(', ');
-    colors = `<p class="colors-line"><span class="dots">${dots}</span>${C.esc(C.t('cat.colores_elegir'))}: <strong>${C.esc(names)}</strong></p>`;
+    colors = `<button type="button" class="paleta" data-editor="${p.id}"><span class="paleta-fila" aria-hidden="true">${cs.slice(0, 9).map(c => `<i style="background:${C.esc(c.hex)}"></i>`).join('')}</span>
+      <span>${C.esc(cs.length > 1 ? C.t('ed.paleta', { n: cs.length }) : C.t('cat.colores_elegir'))}: <strong>${C.esc(names)}</strong></span></button>`;
   } else {
     colors = `<p class="colors-line">${C.esc(C.t('cat.colores_serie'))}</p>`;
   }
@@ -333,7 +320,8 @@ function card(p, tax) {
   // Área privada: una línea justo antes del botón (sin manual de montaje, no lo menciona).
   const area = `<p class="area-line">${C.esc(C.t(p.sin_manual ? 'cat.area_corta_sin' : 'cat.area_corta'))}</p>`;
   const action = state.abiertos
-    ? `<button class="btn btn-primary btn-block" type="button" data-add="${p.id}" aria-label="${C.esc(C.t('cat.anadir') + ': ' + p.nombre)}">${C.esc(C.t('cat.anadir'))}</button>`
+    ? (editable(p) ? `<button class="btn btn-primary btn-block" type="button" data-editor="${p.id}" aria-label="${C.esc(textoAbrir(p) + ': ' + p.nombre)}">${C.esc(textoAbrir(p))}</button>` : '')
+      + `<button class="btn ${editable(p) ? 'btn-serie' : 'btn-primary'} btn-block" type="button" data-add="${p.id}" aria-label="${C.esc(C.t(editable(p) ? 'ed.serie' : 'cat.anadir') + ': ' + p.nombre)}">${C.esc(C.t(editable(p) ? 'ed.serie' : 'cat.anadir'))}</button>`
     : `<p class="closed-inline">${C.esc(C.t('cerrado.texto'))}</p>`;
 
   return `
@@ -350,6 +338,7 @@ function card(p, tax) {
         </div>
         <button class="slide-btn prev" type="button" data-dir="-1" aria-label="${C.esc(C.t('cat.foto_ant'))}" hidden>‹</button>
         <button class="slide-btn next" type="button" data-dir="1" aria-label="${C.esc(C.t('cat.foto_sig'))}" hidden>›</button>
+        ${editable(p) && state.abiertos ? `<button type="button" class="ver-3d" data-editor="${p.id}"><b aria-hidden="true">3D</b> ${C.esc(textoAbrir(p))}</button>` : ''}
         <div class="slide-dots" aria-hidden="true" hidden><span class="on"></span>${'<span></span>'.repeat(1 + (p.fotos_extra || []).length)}</div>
       </div>
       <div class="card-body">
@@ -420,18 +409,19 @@ function notaProducto(pid) {
   return `<p class="rating-line"><a href="#resenas" aria-label="${C.esc(C.t(m.n === 1 ? 'rev.media_aria_1' : 'rev.media_aria', { media, n: m.n }))}"><span aria-hidden="true">★ ${C.esc(media)} (${m.n})</span></a></p>`;
 }
 
-/** «Personalizar» del carrusel: añade la réplica y abre el pedido en esa unidad (colores y extras).
+/** Abre el editor en 3D con esa réplica. No añade nada hasta que el cliente confirma; entonces abre el pedido en esa unidad.
  *  Con la forja cerrada no se puede pedir: lleva a su ficha. */
-function personalizar(pid) {
-  if (!state.abiertos || !state.cat.productos.some(p => p.id === pid)) { location.hash = '#p-' + pid; return; }
-  add(pid);
-  const uid = C.loadCart().items.slice(-1)[0].uid;
-  window.addEventListener('hashchange', () => requestAnimationFrame(() => {
-    const h = document.getElementById('u-' + uid);
-    // desplazar a la unidad entera (con su foto), no solo a su título
-    if (h) { (h.closest('.unit') || h).scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
-  }), { once: true });
-  location.hash = '#pedido';
+function personalizar(pid, colores) {
+  const prod = state.cat.productos.find(p => p.id === pid);
+  if (!state.abiertos || !prod) { location.hash = '#p-' + pid; return; }
+  abrirEditor({ S: state, pid, colores, hecho: uid => {
+    window.addEventListener('hashchange', () => requestAnimationFrame(() => {
+      const h = document.getElementById('u-' + uid);
+      // desplazar a la unidad entera (con su foto), no solo a su título
+      if (h) { (h.closest('.unit') || h).scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
+    }), { once: true });
+    location.hash = '#pedido';
+  } });
 }
 
 function add(pid) {

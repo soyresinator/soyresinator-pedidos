@@ -1,9 +1,9 @@
 // Soy Resinator · vista de pedido (#pedido en index.html)
 // Tarjeta por unidad, datos y envío, pago, resumen, envío al Apps Script y confirmación.
 import * as C from './core.js?v=20261129';
-import { totales, plazoDias, extrasDe, conEnvio, opcionExtra, transitoTexto } from './calc.js?v=20270111';
+import { totales, plazoDias, extrasDe, conEnvio, transitoTexto } from './calc.js?v=20270111';
 import { pintarColor } from './vista-color.js?v=20261223';
-import { visores, abrir3d, enviar3d, tiene3d } from './visor-clasico.js?v=20270111';
+import { abrirEditor, editable, fotoDe } from './editor.js?v=20270114';
 
 const $ = id => document.getElementById(id);
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -16,10 +16,7 @@ let notaTimer = null;
 let picker = null;         // buscador de país del formulario
 let paso = 1;              // 1 = tu réplica y total · 2 = datos de envío y pago
 let reglasColor = {};      // data/vista-color.json
-let lista3d = {};          // visor3d/visores.json: réplicas con modelo 3D
-let abrir3dUid = null;     // enlace compartido: su primera réplica se abre ya en 3D
-const verTodos = new Set(); // partes con la paleta completa desplegada
-const COLORES_CORTOS = 8;  // colores visibles antes de «Todos los colores»
+let abrirUid = null;       // enlace compartido: su primera réplica se abre ya en el editor
 
 /* =================== Arranque y navegación =================== */
 
@@ -29,10 +26,6 @@ export function initPedido(state) {
   wire();
   if (!S.sinVistaColor) C.loadJSON('data/vista-color.json').then(j => { reglasColor = j || {}; if (!$('pedido').hidden) pintarFotos(); }).catch(() => {});
   abrirCompartido();
-  if (!S.sinVistaColor) visores().then(j => {
-    lista3d = Object.assign({}, j || {});
-    ((S.cat || {}).productos || []).forEach(p => { if (p.accesorio) delete lista3d[p.id]; });   // los accesorios, solo con foto
-    if (!$('pedido').hidden) renderItems(); });
   paintLegalLabels();
   window.addEventListener('hashchange', route);
   document.addEventListener('sr:lang', () => {
@@ -154,7 +147,7 @@ function pintarFotos(uid) {
     if (uid && it.uid !== uid) return;
     const prod = prodDe(it.pid), reglas = reglasColor[it.pid];
     const caja = $(`foto-${it.uid}`);
-    if (!prod || !reglas || !caja) return;
+    if (!prod || !reglas || !caja || !caja.querySelector('canvas')) return;
     const canvas = caja.querySelector('canvas'), nota = caja.querySelector('.vista-nota');
     const cols = {};
     let sinVista = false;
@@ -214,7 +207,7 @@ function abrirCompartido() {
     if (!nuevos.length) return;
     const cart = C.loadCart();
     cart.items = nuevos.concat(cart.items).slice(0, 10);   // lo que ya tuviera el visitante no se pierde
-    abrir3dUid = nuevos[0].uid;
+    abrirUid = nuevos[0].uid;
     C.saveCart(cart);
     C.ev('enlace', { a: 'build-abierta' });
     C.toast(C.t('comp.abierta'));
@@ -246,10 +239,6 @@ function coloresDe(part, it) {
 function colorElegido(part, it) {
   const list = coloresDe(part, it);
   return list.find(c => c.id === it.colores[part.grupo]) || list[0];
-}
-
-function chosenText(c) {
-  return C.t('ped.elegido', { color: C.colorName(c) }) + (c.de_serie ? ' · ' + C.t('cat.de_serie') : '');
 }
 
 /* =================== Validación del carrito guardado =================== */
@@ -332,78 +321,38 @@ function renderItems() {
   }
   verPaso();
   const pais = paisDe(cart.pais);
-  pintarLista(box, cart.items.map((it, i) => itemCard(it, i, pais)).join(''));
+  box.innerHTML = cart.items.map((it, i) => itemCard(it, i, pais)).join('');
   pintarFotos();
-  if (abrir3dUid && lista3d[(cart.items.find(i => i.uid === abrir3dUid) || {}).pid] && !$('pedido').hidden) { const u = abrir3dUid; abrir3dUid = null; ver3d(u); }
+  if (abrirUid && !$('pedido').hidden) { const u = abrirUid; abrirUid = null; editar(u); }
 }
 
-/** Pinta las unidades sin tocar la foto de las que tienen el 3D abierto (mover o repintar un iframe lo recarga). */
-function pintarLista(box, html) {
-  const con3d = new Map([...box.querySelectorAll(':scope > article.unit')]
-    .filter(a => tiene3d(a.querySelector('.unit-foto'))).map(a => [a.dataset.uid, a]));
-  if (!con3d.size) { box.innerHTML = html; return; }
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  const nuevos = [...tmp.children], uids = new Set(nuevos.map(n => n.dataset.uid));
-  [...box.childNodes].forEach(n => { if (!(n.nodeType === 1 && con3d.get(n.dataset.uid) === n && uids.has(n.dataset.uid))) n.remove(); });
-  let cursor = box.firstChild;
-  nuevos.forEach(nuevo => {
-    if (cursor && cursor.dataset.uid === nuevo.dataset.uid) {
-      // misma unidad: se queda su foto (con el 3D) y se cambia todo lo demás
-      const cab = cursor.querySelector('.unit-head'), cabNueva = nuevo.querySelector('.unit-head');
-      [...cab.children].forEach(n => { if (!n.classList.contains('unit-foto')) n.remove(); });
-      [...cabNueva.children].forEach(n => { if (!n.classList.contains('unit-foto')) cab.appendChild(n); });
-      [...cursor.children].forEach(n => { if (n !== cab) n.remove(); });
-      [...nuevo.children].forEach(n => { if (n !== cabNueva) cursor.appendChild(n); });
-      cursor = cursor.nextSibling;
-    } else box.insertBefore(nuevo, cursor);
-  });
+/** Editor en 3D de una unidad que ya está en el pedido. */
+function editar(uid) {
+  const it = C.loadCart().items.find(i => i.uid === uid);
+  if (it) abrirEditor({ S, pid: it.pid, uid, hecho: () => { renderItems(); renderResumen(); const h = $(`u-${uid}`); if (h) h.focus({ preventScroll: true }); } });
 }
 
-/** Abre el 3D de una unidad con sus colores y accesorios de ahora. */
-function ver3d(uid) {
-  const caja = $(`foto-${uid}`), it0 = C.loadCart().items.find(i => i.uid === uid);
-  if (!caja || !it0 || !lista3d[it0.pid]) return;
-  abrir3d(caja, prodDe(it0.pid), () => {
-    const it = C.loadCart().items.find(i => i.uid === uid) || it0;
-    const extras = {};
-    Object.keys(it.extras || {}).forEach(t => { extras[t] = true; });
-    return { colores: it.colores, extras };
-  }, 'pedido');
+/** Lo elegido en una réplica, para leer de un vistazo: colores, accesorios (cada uno con su «Quitar») y el botón del editor. */
+function eleccionHtml(it, prod) {
+  if (!editable(prod)) return prod.variantes ? '' : `<p class="colors-line">${C.esc(C.t('cat.colores_serie'))}</p>`;
+  const cols = prod.partes.map(p => {
+    const c = colorElegido(p, it);
+    return `<li><i style="background:${C.esc(c.hex)}" aria-hidden="true"></i><span>${C.esc(C.t(p.etiqueta))}: <strong>${C.esc(C.colorName(c))}</strong></span></li>`;
+  }).join('') || `<li><span>${C.esc(C.t('cat.colores_serie'))}</span></li>`;
+  const exs = extrasDe(it, prod, S.cat);
+  const acc = !(prod.extras || []).length ? '' : exs.length ? `<ul class="el-acc" aria-label="${C.esc(C.t('ed.accesorios'))}">${exs.map(e => {
+    const nombre = C.t(S.cat.extras_def[e.tipo].etiqueta);
+    return `<li><span>+ ${C.esc(nombre)}${e.cantidad > 1 ? ' × ' + e.cantidad : ''}</span><b>${C.esc(C.money(e.importe))}</b><button type="button" data-act="sin-extra" data-uid="${it.uid}" data-tipo="${e.tipo}" aria-label="${C.esc(C.t('ped.quitar') + ': ' + nombre)}">${C.esc(C.t('ped.quitar'))}</button></li>`;
+  }).join('')}</ul>` : `<p class="el-sin">${C.esc(C.t('ed.sin_acc'))}</p>`;
+  const k = !(prod.extras || []).length ? 'ed.editar_col' : prod.partes.length ? 'ed.editar' : 'ed.abrir_fijo';
+  return `<div class="eleccion"><ul class="el-col">${cols}</ul>${acc}
+      <button type="button" class="btn btn-block btn-editar" data-act="editar" data-uid="${it.uid}">${C.esc(C.t(k))}</button></div>`;
 }
 
 function itemCard(it, i, pais) {
   const prod = prodDe(it.pid);
   const n = i + 1;
   const max = S.cfg.nota_max;
-
-  const partes = prod.partes.map(part => {
-    const list = coloresDe(part, it);
-    const sel = colorElegido(part, it);
-    const name = `c-${it.uid}-${part.grupo}`;
-    // Primeros colores a la vista (el elegido siempre) y el resto, a un toque.
-    const clave = it.uid + part.grupo, todos = verTodos.has(clave) || list.length <= COLORES_CORTOS + 2;
-    let visibles = todos ? list : list.slice(0, COLORES_CORTOS);
-    if (!visibles.some(c => c.id === sel.id)) visibles = visibles.slice(0, -1).concat(sel);
-    const sw = visibles.map(c => {
-      const nm = C.colorName(c);
-      const sr = nm + (c.de_serie ? ` (${C.t('cat.de_serie')})` : '');
-      return `
-        <label class="sw" title="${C.esc(nm)}">
-          <input type="radio" name="${name}" value="${C.esc(c.id)}" data-uid="${it.uid}" data-grupo="${part.grupo}" ${c.id === sel.id ? 'checked' : ''}>
-          <span class="sw-dot" style="background:${C.esc(c.hex)}" aria-hidden="true"></span>
-          <span class="sr-only">${C.esc(sr)}</span>
-          ${c.de_serie ? `<span class="sw-tag" aria-hidden="true">${C.esc(C.t('cat.de_serie'))}</span>` : ''}
-        </label>`;
-    }).join('');
-    return `
-      <fieldset class="part">
-        <legend>${C.esc(C.t(part.etiqueta))}</legend>
-        <div class="swatches">${sw}</div>
-        ${todos ? '' : `<button type="button" class="ver-todos" data-act="todos" data-uid="${it.uid}" data-grupo="${part.grupo}">${C.esc(C.t('ped.todos_colores', { n: list.length }))}</button>`}
-        <p class="chosen" id="ch-${it.uid}-${part.grupo}" aria-live="polite">${C.esc(chosenText(sel))}</p>
-      </fieldset>`;
-  }).join('');
 
   // Versión (Display Stand): botones como los de los colores.
   const vSel = varianteDe(it, prod);
@@ -418,9 +367,6 @@ function itemCard(it, i, pais) {
         </div>
       </fieldset>` : '';
 
-  const offline = !S.remote.ok && prod.partes.length
-    ? `<p class="help">${C.esc(C.t('colores.nota_offline'))}</p>` : '';
-
   const montaje = pais && pais.montaje ? `
       <label class="check">
         <input type="checkbox" class="montaje" data-uid="${it.uid}" ${it.montaje ? 'checked' : ''} aria-describedby="mh-${it.uid}">
@@ -433,16 +379,14 @@ function itemCard(it, i, pais) {
       <div class="unit-head">
         <div class="unit-foto" id="foto-${it.uid}">
           <img class="unit-thumb" src="img/${C.esc(prod.id)}-1.webp" alt="" width="160" height="90" decoding="async" onerror="this.remove()">
-          <canvas hidden aria-hidden="true"></canvas>
-          <p class="vista-nota" hidden></p>
-          ${lista3d[prod.id] ? `<button type="button" class="ver-3d" data-act="3d" data-uid="${it.uid}">${C.esc(C.t('forja.girar'))}</button>` : ''}
+          ${fotoDe(it) ? `<img class="unit-3d" src="${fotoDe(it)}" alt="${C.esc(prod.nombre)}"><p class="vista-nota">${C.esc(C.t('forja.render3d'))}</p>` : `<canvas hidden aria-hidden="true"></canvas>
+          <p class="vista-nota" hidden></p>`}
         </div>
         <h3 class="unit-title" id="u-${it.uid}" tabindex="-1">${n}. ${C.esc(prod.nombre)}</h3>
         <span class="price">${C.esc(C.money(prod.pvp))}</span>
       </div>
-      ${variantes || partes || `<p class="colors-line">${C.esc(C.t('cat.colores_serie'))}</p>`}
-      ${offline}
-      ${extrasHtml(it, prod)}
+      ${variantes}
+      ${eleccionHtml(it, prod)}
       <details class="notas-mas" ${it.nota || notaOblig(it, prod) ? 'open' : ''}>
         <summary>${C.esc(C.t('ped.notas_abrir'))}</summary>
       <div class="field">
@@ -457,46 +401,6 @@ function itemCard(it, i, pais) {
         <button type="button" class="btn btn-ghost btn-sm btn-danger" data-act="del" data-uid="${it.uid}" aria-label="${C.esc(C.t('ped.quitar_aria', { n, nombre: prod.nombre }))}">${C.esc(C.t('ped.quitar'))}</button>
       </div>
     </article>`;
-}
-
-/** Bloque "Extras" de una unidad: un contador (− n +) por cada extra que admite el producto. */
-function extrasHtml(it, prod) {
-  if (!(prod.extras || []).length) return '';
-  const filas = prod.extras.map(ex => {
-    const def = S.cat.extras_def[ex.tipo] || {};
-    const n = Number((it.extras || {})[ex.tipo]) || 0;
-    const nombre = C.t(def.etiqueta);
-    const id = `x-${it.uid}-${ex.tipo}`;
-    // Con el extra elegido: su opción (versión o color) y, si hace falta, el aviso de las notas.
-    let opciones = '';
-    if (n > 0 && (def.opciones || []).length) {
-      const sel = opcionExtra(def, ex, (it.extras_op || {})[ex.tipo]);
-      opciones = `
-      <div class="extra-op">
-        <label for="${id}-op">${C.esc(C.t(ex.tipo === 'badge' ? 'extra.op_color' : 'extra.op_version'))}</label>
-        <select id="${id}-op" class="select extra-op-sel"data-uid="${it.uid}" data-tipo="${ex.tipo}">
-          ${def.opciones.map(o => `<option value="${C.esc(o.id)}" ${o.id === sel.id ? 'selected' : ''}>${C.esc(C.t(o.etiqueta))}</option>`).join('')}
-        </select>
-      </div>`;
-    }
-    if (n > 0 && def.nota_obligatoria) opciones += `<p class="help extra-aviso">${C.esc(C.t('extra.badge_ayuda'))}</p>`;
-    // Descripción corta (asa, culata, tambor): siempre visible, para saber qué es antes de añadirlo.
-    if (def.ayuda) opciones += `<p class="help extra-ayuda">${C.esc(C.t(def.ayuda))}</p>`;
-    return `
-      <div class="extra-row">
-        <span class="extra-name" id="${id}-l">${C.esc(nombre)} <span class="extra-price">${C.esc(C.t('extra.precio_ud', { precio: C.money(ex.pvp) }))}</span></span>
-        <span class="stepper" role="group" aria-labelledby="${id}-l">
-          <button type="button" class="step" data-act="extra" data-uid="${it.uid}" data-tipo="${ex.tipo}" data-d="-1" ${n <= 0 ? 'disabled' : ''} aria-label="${C.esc(C.t('extra.menos', { nombre }))}">−</button>
-          <output id="${id}" class="step-n" aria-live="polite">${n}</output>
-          <button type="button" class="step" data-act="extra" data-uid="${it.uid}" data-tipo="${ex.tipo}" data-d="1" ${n >= (def.max || 0) ? 'disabled' : ''} aria-label="${C.esc(C.t('extra.mas', { nombre }))}">+</button>
-        </span>
-      </div>${opciones}`;
-  }).join('');
-  return `
-      <fieldset class="part extras">
-        <legend>${C.esc(C.t('extra.titulo'))}</legend>
-        ${filas}
-      </fieldset>`;
 }
 
 /** Guarda en el carrito las notas que aún estén pendientes del temporizador. */
@@ -735,27 +639,6 @@ function wire() {
       it.variante = el.value;
       C.saveCart(cart);
       renderResumen();
-    } else if (el.type === 'radio') {
-      const grupo = el.dataset.grupo;
-      const part = prodDe(it.pid).partes.find(p => p.grupo === grupo);
-      const c = coloresDe(part, it).find(x => x.id === el.value);
-      if (!c) return;
-      it.colores[grupo] = c.id;
-      it.snap = it.snap || {};
-      it.snap[grupo] = { hex: c.hex, nombres: c.nombres };
-      C.saveCart(cart);
-      C.ev('color', { pid: it.pid, grupo, color: c.id });
-      const out = $(`ch-${uid}-${grupo}`);
-      if (out) out.textContent = chosenText(c);
-      $('ped-avisos').hidden = true;
-      pintarFotos(uid);
-      enviar3d($(`foto-${uid}`), { tipo: 'visor-color', grupo, color: c.id });
-      renderResumen();
-    } else if (el.classList.contains('extra-op-sel')) {
-      it.extras_op = it.extras_op || {};
-      it.extras_op[el.dataset.tipo] = el.value;
-      C.saveCart(cart);
-      renderResumen();
     } else if (el.classList.contains('montaje')) {
       const pais = paisDe(cart.pais);
       it.montaje = el.checked && !!(pais && pais.montaje);
@@ -782,30 +665,14 @@ function wire() {
     const cart = C.loadCart();
     const idx = cart.items.findIndex(i => i.uid === b.dataset.uid);
     if (idx < 0) return;
-    if (b.dataset.act === '3d') { ver3d(b.dataset.uid); return; }
-    if (b.dataset.act === 'todos') {
-      verTodos.add(b.dataset.uid + b.dataset.grupo);
-      renderItems();
-      document.querySelector(`input[name="c-${b.dataset.uid}-${b.dataset.grupo}"]:checked`)?.focus({ preventScroll: true });
-      return;
-    }
-    if (b.dataset.act === 'extra') {
-      const it = cart.items[idx];
-      const tipo = b.dataset.tipo;
-      const max = (S.cat.extras_def[tipo] || {}).max || 0;
-      it.extras = it.extras || {};
-      const n = Math.min(Math.max((Number(it.extras[tipo]) || 0) + Number(b.dataset.d), 0), max);
-      if (n) it.extras[tipo] = n; else delete it.extras[tipo];
+    if (b.dataset.act === 'editar') { editar(b.dataset.uid); return; }
+    if (b.dataset.act === 'sin-extra') {
+      const it = cart.items[idx], tipo = b.dataset.tipo;
+      delete it.extras[tipo]; if (it.extras_op) delete it.extras_op[tipo];
       C.saveCart(cart);
-      C.ev('extra', { pid: it.pid, tipo, n });
-      enviar3d($(`foto-${it.uid}`), { tipo: 'visor-extra', extra: tipo, on: n > 0 });
-      const focusSel = `button[data-act="extra"][data-uid="${it.uid}"][data-tipo="${tipo}"][data-d="${b.dataset.d}"]`;
-      renderItems();
-      renderResumen();
-      const again = document.querySelector(focusSel);
-      // Si el botón queda desactivado (0 o máximo), el foco pasa al otro del mismo contador.
-      (again && !again.disabled ? again
-        : document.querySelector(`button[data-act="extra"][data-uid="${it.uid}"][data-tipo="${tipo}"]:not([disabled])`) || again)?.focus();
+      C.ev('extra', { pid: it.pid, tipo, n: 0 });
+      renderItems(); renderResumen();
+      document.querySelector(`[data-act="editar"][data-uid="${it.uid}"]`)?.focus({ preventScroll: true });
       return;
     }
     const nombre = prodDe(cart.items[idx].pid).nombre;

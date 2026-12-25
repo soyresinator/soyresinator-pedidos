@@ -32,7 +32,7 @@ export function abrir3d(caja, prod, inicial, donde) {
   const marco = document.createElement('iframe');
   marco.className = 'v3d-marco';
   marco.title = C.t('vit.visor_titulo', { nombre: prod.nombre });
-  marco.src = `visor3d/visor.html?p=${encodeURIComponent(prod.id)}&escena=1&v=20270111`;
+  marco.src = `visor3d/visor.html?p=${encodeURIComponent(prod.id)}&escena=1&v=20270114`;
   const capa = document.createElement('div');
   capa.className = 'v3d-capa';
   capa.innerHTML = `
