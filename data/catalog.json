@@ -251,6 +251,7 @@
     {
       "id": "founders-bolt-wolf",
       "nombre": "Founders Bolt Wolf Version",
+      "fotos_extra": ["founders-bolt-wolf-3.webp"],
       "modelo": "bolter-pf-sw",
       "id_replica": "BOLTER-PF-SW",
       "coleccion": "iron-crusade",
