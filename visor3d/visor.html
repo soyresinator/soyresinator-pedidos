@@ -176,7 +176,7 @@ const EXTRAS = (cfg.extras || []).map(x => {   // x.glb: el accesorio viene en s
 }).filter(x => (producto.extras || []).some(y => y.tipo === x.tipo));
 
 // versión de los modelos: se sube al cambiar un GLB para que el navegador no use la copia guardada
-const conV = f => f + '?v=20270111';
+const conV = f => f + '?v=20270115';
 // ---------- escena ----------
 const lienzo = document.getElementById('lienzo');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

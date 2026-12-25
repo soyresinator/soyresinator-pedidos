@@ -84,7 +84,7 @@
  "founders-bolt-wolf": {
   "glb": "founders-bolt-wolf.glb",
   "partes": { "principal": ["carcasa"], "metalicos": ["insignias"] },
-  "serie": { "carcasa": "amarillo", "insignias": "gris-titan", "negro": "negro", "metal": "metal", "tornillos": "tornillo" }
+  "serie": { "carcasa": "amarillo", "insignias": "dorado", "gema": "rojo-gema", "negro": "negro", "metal": "metal", "tornillos": "tornillo" }
  },
  "founders-bolt-blackcrusaders": {
   "glb": "founders-bolt-blackcrusaders.glb",
