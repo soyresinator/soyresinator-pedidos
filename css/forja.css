@@ -1,0 +1,243 @@
+/* Soy Resinator · la forja. Se carga después de styles.css: colores, letra y entrada.
+   Idea: se entra por el calor (portada) y la página se enfría en acero (catálogo y pedido).
+   Amarillo fundido (--cta) solo para el siguiente paso de la compra. El dorado queda para las piezas, no para la web. */
+
+:root, :root[data-theme="dark"] {
+  --bg: #1C2529; --bg-2: #161E21; --surface: #273237; --surface-2: #303D42; --line: #46565C;
+  --text: #EAEEEC; --muted: #AEBBBD;
+  --gold: #CBD5D4; --gold-hi: #F4A06A; --on-gold: #12191C;   /* acero claro y brasa */
+  --danger: #FF9484; --focus: #FFDE59; --shadow: none; --ph-a: #33424a; --ph-b: #1b2428;
+  --hierro: #11181B; --brasa: #FF6A2B;
+}
+:root[data-theme="light"] {
+  --bg: #D9DFDE; --bg-2: #CBD3D2; --surface: #F2F5F4; --surface-2: #E4E9E8; --line: #A5B1B2;
+  --text: #141B1E; --muted: #49565A;
+  --gold: #26343A; --gold-hi: #96350A; --on-gold: #F2F5F4;
+  --danger: #A3231A; --focus: #96350A; --shadow: none; --ph-a: #c4cdcd; --ph-b: #aeb9ba;
+  --hierro: #11181B; --brasa: #C6480F;
+}
+:root[data-theme="light"] a { color: var(--gold-hi); }
+
+h1, h2, h3, .section-title, .brand-name, .card h4, .unit-title, .block-title, legend.block-title, .page-title, .status-title, .how-toggle span, .pillar h4, .how-item h3, .collection-title, .fila-title, .legal h2 {
+  font-family: "Grenze Gotisch", "Saira Condensed", serif; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+.section-title, .page-title { font-size: clamp(2.6rem, 9vw, 4.2rem); line-height: .95; }
+.card h4 { font-size: 2.05rem; line-height: 1; }
+.unit-title { font-size: 1.9rem; } .block-title { font-size: 2rem; }
+.how-item h3 { font-size: 1.6rem; color: var(--gold); } .pillar h4 { font-size: 1.5rem; } .fila-title { font-size: 1.6rem; }
+.kicker, .id-label { letter-spacing: 0; text-transform: none; font-size: 1rem; }
+.badge, .sw-tag, .v3d-nota { letter-spacing: 0; text-transform: none; }
+.sw-tag { font-size: .8rem; }
+
+/* Hierro: cantos vivos, sin sombras de tarjeta */
+.card, .unit, .sum, .notice, .review, .btn, .select, .icon-btn, .cart-btn, .how-item, .how-toggle, .badge, .id-box, .status-card, .choice, .cart-float,
+.stepper, .pill span, .unit-thumb, .combo-list, .review-foto, .toast, .empty, .col-nav a, input:not([type="radio"]):not([type="checkbox"]), textarea, .unit-foto.en-3d { border-radius: 2px; }
+.card { border-color: transparent; }
+.card:focus-within { border-color: var(--line); }
+.how-item { border-top-color: var(--line); }
+.id-box, .status-card, .notice-forge { background: var(--surface); border-color: var(--brasa); }
+.badge { background: var(--hierro); color: #EAEEEC; }
+.stars-ro, .rating-line a { color: var(--gold-hi); }
+.sw input:checked + .sw-dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--brasa); }
+.timeline li.done::before, .timeline li.done::after { background: var(--brasa); border-color: var(--brasa); }
+.barra-total { border-top-color: var(--line); background: var(--hierro); }
+.barra-total p, .barra-total p span, .barra-total p strong { color: #EAEEEC; } .barra-total p small { color: #AEBBBD; }
+.cart-btn .count { background: var(--brasa); color: #12191C; }
+.ver-3d, .v3d-btn { border-color: #8EA0A4; border-radius: 2px; background: rgba(17, 24, 27, .86); color: #EAEEEC; }
+.ver-3d:hover, .v3d-btn:hover { background: #EAEEEC; color: #12191C; }
+.v3d-carga { border-radius: 2px; background: rgba(17, 24, 27, .9); }
+.v3d-barra { background: rgba(255, 106, 43, .25); } .v3d-barra i { background: #FF8A3D; }
+
+/* Botones principales que no son de compra (consultar estado, enviar reseña): brasa con texto oscuro. Nunca blancos. */
+.btn-primary { background: #FF8A4A; color: #12191C !important; } .btn-primary:hover { background: #FFA36E; }
+.toast { width: max-content; background: #EAEEEC; color: #12191C; }
+
+/* Cabecera: dintel de la puerta */
+.site-header { background: var(--hierro); border-bottom: 1px solid #2F3C41; backdrop-filter: none; color: #EAEEEC; }
+.site-header .brand-name { color: #EAEEEC; font-size: 1.7rem; line-height: 1; }
+.site-header .brand-mark { background: #EAEEEC; }
+.site-header .nav-link { color: #EAEEEC; }
+.site-header .select, .site-header .icon-btn { background-color: transparent; border-color: #3C4B50; color: #EAEEEC; }
+.site-header .select option { color: #141B1E; background: #F2F5F4; }
+.site-header .cart-btn { color: #EAEEEC !important; border-color: #8EA0A4; }
+
+@media (max-width: 639px) {
+  .header-row { flex-wrap: wrap; } .brand { flex: 1 1 0; min-width: 0; } .site-header .brand-name { font-size: clamp(1.1rem, 5.4vw, 1.6rem); white-space: nowrap; }
+  .site-header .cart-btn { padding: 0 8px; gap: 6px; font-size: .92rem; white-space: nowrap; }
+}
+
+/* ---------- Entrada ---------- */
+.entrada { position: relative; isolation: isolate; overflow: clip; background: #160d0a url("../img/forja/nave-h.webp?v=20270112") 50% 50% / cover; color: #F3EFEA;
+  height: calc(100svh - 113px); min-height: 590px; max-height: 1100px; display: flex; flex-direction: column; justify-content: space-between; }
+@media (max-aspect-ratio: 4/5) { .entrada { background-image: url("../img/forja/nave-v.webp?v=20270112"); } }
+#entrada-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; }
+.con-3d #entrada-gl { opacity: 1; }
+#entrada-gira { position: absolute; inset: 0; z-index: 1; touch-action: pan-y; cursor: grab; }
+#entrada-gira:active { cursor: grabbing; }
+#entrada-gira { background: linear-gradient(rgba(14, 11, 10, .82), rgba(14, 11, 10, .45) 26%, transparent 46%); }
+#entrada-tit { position: relative; z-index: 3; padding-top: clamp(14px, 3vh, 40px); pointer-events: none; }
+.entrada h1 { margin: 0; color: #F6F1EA; text-shadow: 0 1px 18px rgba(12, 8, 6, .65); max-width: none; }
+.h1-g { display: block; font-size: clamp(2.7rem, 12.4vw, 7rem); line-height: .86; font-weight: 620; max-width: 9.5em; text-wrap: balance; }
+.h1-p { display: block; margin-top: 12px; font: 500 clamp(1rem, 1.5vw, 1.2rem)/1.35 "IBM Plex Sans", system-ui, sans-serif; max-width: 34ch; }
+
+/* Puertas: dos hojas de una misma imagen cuadrada, con el emblema en la junta */
+.puertas { position: absolute; inset: 0; z-index: 2; pointer-events: none; --lado: max(100%, 100cqh); container-type: size; animation: puertas-fuera 0s 18s forwards; }
+@keyframes puertas-fuera { to { visibility: hidden; } }
+.hoja { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; transition: transform 1.5s cubic-bezier(.6, .02, .25, 1); will-change: transform; }
+.hoja::before { content: ""; position: absolute; top: 50%; width: max(100cqw, 100cqh); height: max(100cqw, 100cqh); transform: translateY(-50%); background: url("../img/forja/puerta.webp?v=20270112") 50% / 100% 100%; }
+.hoja.izq { left: 0; } .hoja.izq::before { left: calc(50cqw - max(100cqw, 100cqh) / 2); }
+.hoja.der { right: 0; } .hoja.der::before { right: calc(50cqw - max(100cqw, 100cqh) / 2); }
+/* la junta y el emblema se ponen al rojo según baja el modelo (--carga, 0 a 1) */
+.puertas::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: linear-gradient(#ff6a2b, #ffd27a 45%, #ff8a3d); box-shadow: 0 0 26px 7px rgba(255, 106, 43, .75); opacity: calc(.18 + .82 * var(--carga, 0)); transition: opacity .4s; }
+.emblema { --m: calc(max(100cqw, 100cqh) * .3859); position: absolute; left: 50%; top: 50%; width: var(--m); height: var(--m); transform: translate(-50%, -50%); mix-blend-mode: plus-lighter;
+  background: linear-gradient(0deg, #ff9a3d, #ff5a1a) 50% 100% / 100% calc(8% + 92% * var(--carga, 0)) no-repeat; opacity: .8; transition: background-size .5s, opacity .3s;
+  -webkit-mask: url("../img/forja/emblema.webp?v=20270112") center / contain no-repeat; mask: url("../img/forja/emblema.webp?v=20270112") center / contain no-repeat; }
+.abierta .hoja.izq { transform: translateX(-101%); } .abierta .hoja.der { transform: translateX(101%); }
+.abierta .emblema { opacity: 0; } .abierta .puertas::after { opacity: 0; transition: opacity .7s .1s; }
+.abierta .puertas { visibility: hidden; transition: visibility 0s 1.6s; }
+
+/* Placa de la réplica */
+.placa { position: relative; z-index: 3; background: #11181B; color: #EAEEEC; padding: 10px 16px 2px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; border-top: 1px solid #3C4B50; }
+.placa > * { min-width: 0; } .placa:empty { min-height: 252px; } .pl-col { min-height: 80px; }
+.pl-todas { justify-self: center; display: inline-flex; align-items: center; min-height: 40px; color: #AEBBBD !important; text-underline-offset: 4px; }
+.pl-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pl-nom { min-width: 0; text-align: center; }
+.pl-nom h2 { margin: 0; font-size: clamp(1.35rem, 6.1vw, 1.75rem); line-height: 1; color: #EAEEEC; } .pl-nom h2 a { color: inherit; text-decoration: none; } .pl-nom h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.pl-nom p { margin: 3px 0 0; color: #AEBBBD; } .pl-nom strong { font: 700 1.35rem/1 "Saira Condensed", sans-serif; color: #EAEEEC; }
+.pl-ir { flex: none; width: 48px; height: 48px; border: 1px solid #46565C; border-radius: 2px; background: none; color: #EAEEEC; font-size: 1.7rem; line-height: 1; padding: 0 0 4px; cursor: pointer; }
+.pl-ir:hover { background: #273237; }
+.pl-partes { display: flex; align-items: baseline; gap: 4px 14px; min-height: 28px; font-size: .95rem; }
+.pl-partes > * { white-space: nowrap; } .pl-partes em { overflow: hidden; text-overflow: ellipsis; margin-left: auto; font-style: normal; color: #AEBBBD; text-align: right; }
+.pl-partes button { min-height: 32px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: #AEBBBD; font: inherit; cursor: pointer; }
+.pl-partes button[aria-pressed="true"] { color: #EAEEEC; border-color: #FF6A2B; }
+.pl-sw { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; padding: 2px 4px; }
+.pl-sw::-webkit-scrollbar { display: none; }
+.pl-sw button { flex: none; width: 46px; height: 46px; padding: 6px; border: 0; background: none; cursor: pointer; }
+.pl-sw i { display: block; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(234, 238, 236, .38); }
+.pl-sw button[aria-pressed="true"] i { box-shadow: 0 0 0 3px #11181B, 0 0 0 5px #FF6A2B; }
+.pl-cta { min-height: 52px; background: var(--cta); color: #12191C !important; font-size: 1.05rem; }
+.pl-cta:hover { background: var(--cta-hi); } .pl-cta:active { transform: translateY(1px); }
+.placa :focus-visible { outline: 3px solid #FFDE59; outline-offset: 2px; }
+.render-nota { position: absolute; right: 16px; bottom: 100%; margin: 0 0 6px; font-size: .8rem; color: #F3EFEA; text-shadow: 0 0 6px #000; opacity: 0; pointer-events: none; }
+.con-3d .render-nota { opacity: .85; }
+.cambiando #entrada-gl { filter: brightness(.8); }
+
+/* Sin 3D: las fotos de siempre, dentro de la nave */
+.entrada .pc { display: none; }
+.entrada.con-fotos .pc { display: block; position: relative; z-index: 1; margin: auto 0; width: 100%; border: 0; border-radius: 0; background: #11181B; }
+.entrada.con-fotos .placa, .entrada.con-fotos #entrada-gira, .entrada.con-fotos .render-nota { display: none; }
+.pc-name { font-family: "Grenze Gotisch", serif; font-weight: 600; text-transform: none; font-size: 1.5rem; color: #EAEEEC; }
+.pc-custom { border-radius: 2px; min-height: 44px; }
+
+@media (min-width: 640px) { .entrada { height: calc(100svh - 61px); min-height: 560px; } .placa:empty { min-height: 90px; } }
+@media (min-width: 900px) {
+  .placa { grid-template-columns: minmax(330px, 1fr) minmax(0, 1.25fr) auto; align-items: center; gap: 2px 32px; padding: 14px max(16px, calc((100vw - 1180px) / 2)); }
+  .pl-cab { justify-content: flex-start; gap: 14px; } .pl-nom { text-align: left; order: 3; } .pl-nom h2 { font-size: 2rem; }
+  .pl-cta { padding-inline: 32px; } .pl-col { min-height: 0; } .pl-todas { grid-column: 3; min-height: 30px; }
+  .placa:empty { min-height: 116px; } .pl-cab, .pl-col { grid-row: 1 / span 2; }
+  .entrada.con-fotos .pc { width: min(760px, 60vw); margin-inline: auto; }
+}
+
+/* ---------- Umbral: del calor al acero ---------- */
+.hero { background: linear-gradient(#11181B, var(--bg) 70%); border: 0; padding: 28px 0 8px; }
+:root[data-theme="light"] .hero { background: var(--bg); }
+@media (min-width: 900px) { .hero .wrap { display: block; } }
+.hero .lead { font-size: 1.15rem; max-width: 62ch; }
+.how-toggle { border-color: var(--line); color: var(--text); } .how-toggle span { font-size: 1.4rem; }
+.how-toggle:hover { background: var(--surface); }
+
+/* Cada colección, una nave con su propia luz */
+.collection { margin-top: 56px; }
+.collection-title { --luz: #ff6a2b; position: relative; margin: 0 calc(50% - 50vw) 24px; padding: clamp(46px, 11vw, 120px) max(16px, calc(50vw - 574px)) 18px; color: #F6F1EA; font-size: clamp(3rem, 12vw, 6.5rem); line-height: .85;
+  background: linear-gradient(0deg, rgba(17, 24, 27, .82), rgba(17, 24, 27, 0) 75%), url("../img/forja/nave-fria.webp?v=20270112") 50% 38% / cover; background-color: #11181B; }
+.collection-title::before { content: ""; position: absolute; inset: 0; background: var(--luz); mix-blend-mode: color; opacity: .88; }
+.collection-title::after { content: none; }
+#col-ash-regiments { --luz: #9c927c; background-position: 50% 62%; } #col-the-outer-dark { --luz: #6f9a2c; background-position: 20% 45%; } #col-the-far-horizon { --luz: #2f9db0; background-position: 80% 40%; } #col-accesorios { --luz: #7f8f96; background-position: 50% 80%; }
+.collection-title { isolation: isolate; } .collection-title::before { z-index: -1; }
+@media (max-width: 639px) { .collection { margin-top: 36px; } .collection-title { margin-bottom: 16px; } }
+.col-nav a { background: transparent; } .col-nav a:hover, .col-nav a:focus-visible { border-color: var(--brasa); color: var(--text); }
+.eta-line::before { background: var(--brasa); }
+.site-footer { background: var(--bg-2); }
+@media (prefers-reduced-motion: reduce) { .hoja { transition: none; } }
+
+/* ---------- Editor de la réplica: 3D grande, colores y accesorios ---------- */
+.con-editor, .con-editor body { overflow: hidden; }
+body.en-placa .cart-float { display: none; }   /* en la entrada no tapa el botón de la placa */
+.editor { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #11181B; color: #EAEEEC; }
+.editor[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.editor::backdrop { background: #11181B; }
+.ed-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 6px 4px 16px; padding-top: max(4px, env(safe-area-inset-top)); }
+.ed-cab h2 { margin: 0; font-size: 1.55rem; line-height: 1; color: #EAEEEC; outline: none; }
+.ed-x { flex: none; width: 48px; height: 48px; border: 0; background: none; color: #EAEEEC; font-size: 2rem; line-height: 1; cursor: pointer; }
+.ed-escena { position: relative; min-height: 0; overflow: hidden; background: radial-gradient(75% 65% at 50% 58%, #55636a, #263136 70%, #1a2327); }
+.ed-escena > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ed-escena.cargando > img { animation: v3d-espera 1.1s ease-in-out infinite alternate; }
+.ed-escena.listo > img { visibility: hidden; }
+.ed-escena .v3d-foto { display: none; }
+.ed-escena .v3d-nota { background: none; color: #DDE4E2; letter-spacing: 0; text-transform: none; font-size: .8rem; }
+.ed-panel { display: flex; flex-direction: column; min-height: 0; max-height: 54dvh; background: #11181B; border-top: 1px solid #3C4B50; }
+.ed-tabs { display: grid; grid-template-columns: 1fr 1fr; flex: none; }
+.ed-tabs button { min-height: 50px; border: 0; border-bottom: 3px solid #2F3C41; background: none; color: #AEBBBD; font: 600 1.05rem/1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+.ed-tabs button[aria-pressed="true"] { color: #EAEEEC; border-color: #FF6A2B; }
+.ed-tabs b { display: inline-block; min-width: 24px; padding: 4px 6px; border-radius: 12px; background: #FF6A2B; color: #12191C; font-size: .9rem; }
+.ed-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px 12px; }
+.editor[data-vista="colores"] .ed-sec-accesorios, .editor[data-vista="accesorios"] .ed-sec-colores { display: none; }
+.ed-partes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ed-partes button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid #46565C; border-radius: 2px; background: none; color: #EAEEEC; font: inherit; cursor: pointer; }
+.ed-partes button[aria-pressed="true"] { border-color: #FF6A2B; box-shadow: inset 0 0 0 1px #FF6A2B; }
+.ed-partes i, .ed-cols i, .el-col i, .paleta i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(234, 238, 236, .4); }
+.ed-sel { margin: 0 0 4px; }
+.ed-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); margin: 0 -6px; }
+.ed-sw button { display: grid; place-items: center; height: 46px; padding: 0; border: 0; background: none; cursor: pointer; }
+.ed-sw i { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(234, 238, 236, .4); }
+.ed-sw button[aria-pressed="true"] i { box-shadow: 0 0 0 3px #11181B, 0 0 0 5px #FF6A2B; }
+.ed-aviso { margin: 0 0 8px; color: #EAEEEC; font-size: .95rem; line-height: 1.4; }
+.ed-nota { margin: 6px 0 0; color: #AEBBBD; font-size: .88rem; line-height: 1.4; }
+.ed-acc { padding: 10px 0; border-top: 1px solid #2F3C41; }
+.ed-acc.puesto { margin: 0 -16px; padding-inline: 16px; background: #2A2320; }
+.ed-acc-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ed-acc-f p { margin: 0; min-width: 0; line-height: 1.3; } .ed-acc-f strong { display: block; } .ed-acc-f span { color: #AEBBBD; font-size: .9rem; } .ed-acc-f em { font-style: normal; color: #FFA36E; }
+.ed-pon, .ed-quita { flex: none; min-width: 92px; min-height: 44px; padding: 0 14px; border-radius: 2px; font: 600 .95rem/1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+.ed-pon { border: 0; background: #FF8A4A; color: #12191C; } .ed-quita { border: 1px solid #8EA0A4; background: none; color: #EAEEEC; }
+.ed-paso { flex: none; display: inline-flex; align-items: center; border: 1px solid #8EA0A4; border-radius: 2px; }
+.ed-paso button { width: 44px; height: 44px; border: 0; background: none; color: #EAEEEC; font-size: 1.4rem; line-height: 1; cursor: pointer; } .ed-paso button:disabled { opacity: .4; } .ed-paso output { min-width: 26px; text-align: center; color: #EAEEEC; font-weight: 600; }
+.ed-op { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: .95rem; }
+.editor textarea { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #8EA0A4; background: #1C2529; color: #EAEEEC; font: 400 1rem/1.4 "IBM Plex Sans", system-ui, sans-serif; } .editor textarea[aria-invalid="true"] { border: 2px solid #FF9484; }
+.editor .select { background-color: #1C2529; color: #EAEEEC; border-color: #8EA0A4; }
+.ed-pie { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #2F3C41; }
+.ed-total { margin: 0; min-width: 0; line-height: 1.25; } .ed-total strong { display: block; font: 700 1.5rem/1 "Saira Condensed", sans-serif; } .ed-total span { color: #AEBBBD; font-size: .85rem; }
+.ed-ok { flex: 0 1 auto; min-height: 52px; background: var(--cta); color: #12191C !important; font-size: 1.05rem; } .ed-ok:hover { background: var(--cta-hi); }
+.ed-solo { min-height: 50px; border: 2px solid #FF8A4A; background: none; color: #EAEEEC !important; } .ed-solo:hover { background: #2A2320; }
+.ed-pie-rev { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } .ed-pie-rev .btn { width: 100%; }
+.ed-rev h3 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1; color: #EAEEEC; outline: none; }
+.ed-lin { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0; border-top: 1px solid #2F3C41; } .ed-lin p { flex: 1; min-width: 0; margin: 0; line-height: 1.3; } .ed-lin b { font: 700 1.2rem/1 "Saira Condensed", sans-serif; }
+.ed-cols { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: #AEBBBD; font-size: .9rem; } .ed-cols i { width: 14px; height: 14px; }
+.ed-volver { min-height: 44px; padding: 0; border: 0; background: none; color: #FFA36E; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ed-toast { position: absolute; z-index: 9; left: 16px; right: 16px; top: 64px; margin: 0; padding: 12px 14px; background: #FF9484; color: #12191C; font-weight: 600; }
+.editor :focus-visible { outline: 3px solid #FFDE59; outline-offset: 1px; }
+@media (min-width: 900px) {
+  .editor[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 440px; } .ed-cab { grid-column: 1 / -1; padding: 8px 16px 8px 24px; } .ed-cab h2 { font-size: 2rem; }
+  .ed-panel { max-height: none; border-top: 0; border-left: 1px solid #3C4B50; } .ed-cuerpo { padding: 18px 24px; } .ed-tabs { display: none; }
+  .editor[data-vista] .ed-sec { display: block; } .ed-sec + .ed-sec { margin-top: 24px; } .ed-acc.puesto { margin: 0 -24px; padding-inline: 24px; } .ed-pie { padding: 16px 24px; }
+}
+@media (max-height: 560px) and (min-width: 600px) and (max-width: 899px) { .editor[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 320px; } .ed-cab { grid-column: 1 / -1; } .ed-panel { max-height: none; } }
+
+/* Ficha: la paleta real y la puerta al editor */
+.card .slide-dots { left: auto; right: 12px; transform: none; }
+.card .ver-3d { top: auto; bottom: 10px; left: 10px; right: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; background: #FF8A4A; color: #12191C; border: 0; font-size: .95rem; }
+.card .ver-3d:hover { background: #FFA36E; color: #12191C; } .card .ver-3d b { padding: 3px 6px; background: #12191C; color: #FFA36E; font-size: .8rem; line-height: 1; }
+.paleta { display: grid; gap: 6px; width: 100%; padding: 8px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; }
+.paleta-fila { display: flex; } .paleta i { width: 30px; height: 30px; margin-right: -7px; border: 2px solid var(--surface); }
+.paleta:hover span:last-child { text-decoration: underline; text-underline-offset: 4px; }
+.card-actions { display: grid; gap: 8px; }
+.btn-serie { background: none; border: 1px solid var(--line); color: var(--text) !important; font-weight: 500; } .btn-serie:hover { background: var(--surface-2); }
+
+/* Pedido: lo elegido, de un vistazo */
+.eleccion { display: grid; gap: 10px; margin: 12px 0; }
+.el-col, .el-acc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.el-col li { display: flex; align-items: center; gap: 10px; }
+.el-acc li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); } .el-acc span { flex: 1; min-width: 0; } .el-acc b { font: 700 1.15rem/1 "Saira Condensed", sans-serif; }
+.el-acc button { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.el-sin { margin: 0; color: var(--muted); }
+.btn-editar { background: #FF8A4A; color: #12191C !important; min-height: 50px; } .btn-editar:hover { background: #FFA36E; }
+.unit-3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: radial-gradient(75% 65% at 50% 58%, #55636a, #263136 70%, #1a2327); }
