@@ -70,6 +70,34 @@ function refresh() {
   renderResumen();
   C.avisoForja('ped-cerrado', !S.abiertos);
   $('btn-enviar').disabled = !S.abiertos;
+  etiquetaBoton();
+}
+
+/* =================== Pago con tarjeta (Stripe) =================== */
+// Encendido con "pago_stripe": true en data/config.json (y en el servidor, STRIPE_ACTIVO). ?stripe=1 lo enseña para probarlo.
+const VER_STRIPE = new URLSearchParams(location.search).has('stripe');
+const stripeWeb = () => !!$('metodo-pago') && (S.cfg.pago_stripe === true || VER_STRIPE);
+const conTarjeta = () => stripeWeb() && (C.loadCart().metodo || 'stripe') === 'stripe';
+/** Botón final: «Pagar 205 €» (o la mitad, en dos partes) con tarjeta; «Enviar a la forja» con Revolut o sin tarjeta. */
+function etiquetaBoton() {
+  const btn = $('btn-enviar');
+  if (!btn || enviando) return;
+  const caja = $('metodo-pago');
+  if (caja) caja.hidden = !stripeWeb();
+  if (!stripeWeb()) { btn.textContent = C.t('res.enviar'); return; }
+  const metodo = C.loadCart().metodo || 'stripe';
+  document.querySelectorAll('input[name="metodo"]').forEach(r => { r.checked = r.value === metodo; });
+  // Con tarjeta se cobra en Stripe: fuera el «Aquí no se cobra nada». Con Revolut, la solicitud llega por correo.
+  const nada = document.querySelector('[data-i18n="pago.nada_ahora"]');
+  if (nada) nada.hidden = conTarjeta();
+  $('pago-metodo').textContent = conTarjeta() ? C.t('pago.tarjeta_cargo') : C.t('pago.revolut_metodo');
+  $('pago-metodo-1').textContent = conTarjeta() ? C.t('pago.tarjeta_ayuda') : C.t('pago.revolut_metodo');
+  const paso1 = document.querySelector('#confirmacion .steps li');
+  if (paso1) { paso1.dataset.i18n = 'conf.paso1_revolut'; paso1.textContent = C.t('conf.paso1_revolut'); }
+  const cart = C.loadCart();
+  const tot = conTarjeta() && cart.items.length ? totales(cart.items, S.cat, paisDe(cart.pais), S.ship) : null;
+  if (!tot || tot.consultar || tot.envio === null) { btn.textContent = C.t('res.enviar'); return; }
+  btn.textContent = C.t('pago.boton_pagar', { importe: C.money(cart.modo === 'dos_partes' ? Math.ceil(tot.total / 2) : tot.total) });
 }
 
 /* =================== Dos pasos: réplica y total → datos =================== */
@@ -590,6 +618,7 @@ function renderResumen() {
   $('resumen').innerHTML = html;
   $('resumen-1').innerHTML = html;
   $('pago-metodo-1').textContent = C.t('pago.hoy_nada');
+  etiquetaBoton();
   renderBarra();
   renderConfianza();
   renderEnvio(); // los precios de cada tipo de envío cambian con el número de réplicas
@@ -735,6 +764,15 @@ function wire() {
     C.ev('modo_pago', { modo: cart.modo });
     renderResumen();
   }));
+  // Tarjeta (Stripe) o Revolut. ?metodo=revolut llega desde Mi pedido cuando el cliente no terminó el pago con tarjeta.
+  if (new URLSearchParams(location.search).get('metodo') === 'revolut') { const c = C.loadCart(); c.metodo = 'revolut'; C.saveCart(c); }
+  document.querySelectorAll('input[name="metodo"]').forEach(r => r.addEventListener('change', () => {
+    const cart = C.loadCart();
+    cart.metodo = r.value === 'revolut' ? 'revolut' : 'stripe';
+    C.saveCart(cart);
+    C.ev('metodo_pago', { metodo: cart.metodo });
+    etiquetaBoton();
+  }));
 
   // Al corregir un campo, quitamos su error.
   $('ped-form').addEventListener('input', e => clearErr(e.target));
@@ -850,6 +888,7 @@ function payload() {
     pais: cart.pais,
     envio: (paisDe(cart.pais) || {}).envioElegido || 'standard',
     modo_pago: cart.modo === 'dos_partes' ? 'dos_partes' : 'completo',
+    ...(stripeWeb() ? { metodo_pago: conTarjeta() ? 'stripe' : 'revolut' } : {}),
     items: cart.items.map(it => ({
       pid: it.pid,
       colores: prodDe(it.pid).partes.map(p => ({ grupo: p.grupo, color_id: it.colores[p.grupo] || p.de_serie })),
@@ -910,16 +949,29 @@ async function enviar(e) {
     enviando = false;
     btn.disabled = !S.abiertos;
     btn.textContent = C.t('res.enviar');
+    etiquetaBoton();
   }
 
   // Nunca mostramos un ID que no venga del servidor.
   if (res && res.ok === true && typeof res.id === 'string' && RE_ID.test(res.id)) {
     C.ev('pedido', { n: body.items.length, pids: body.items.map(i => i.pid).join(',').slice(0, 200), total: Math.round(body.total_cliente || 0),
-      pais: body.pais, envio: body.envio, modo: body.modo_pago });
+      pais: body.pais, envio: body.envio, modo: body.modo_pago, ...(body.metodo_pago ? { metodo: body.metodo_pago } : {}) });
+    // Con tarjeta: el pedido espera en el servidor y el cliente paga en Stripe. El carrito se vacía al volver pagado (Mi pedido).
+    if (typeof res.pago_url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(res.pago_url)) {
+      btn.disabled = true;
+      btn.textContent = C.t('pago.yendo');
+      location.href = res.pago_url;
+      return;
+    }
     confirmar(res, body);
     return;
   }
   const code = res && typeof res.error === 'string' ? res.error : 'servidor';
+  if (code === 'pago_no_disponible') {
+    // El pago con tarjeta no responde: pasamos a Revolut para que el pedido no se pierda.
+    const cart = C.loadCart(); cart.metodo = 'revolut'; C.saveCart(cart);
+    etiquetaBoton();
+  }
   C.ev('pedido_error', { code: String(code).slice(0, 30) });
   if (code === 'pedidos_cerrados') {
     S.abiertos = false;
