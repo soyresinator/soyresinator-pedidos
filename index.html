@@ -2929,7 +2929,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20270111">
   <link rel="stylesheet" href="css/forja.css?v=20270116">
   <link rel="preload" as="image" href="img/forja/puerta.webp?v=20270112" fetchpriority="high">
-  <script type="module" src="js/catalogo.js?v=20270116"></script>
+  <script type="module" src="js/catalogo.js?v=20270117"></script>
 </head>
 <body data-meta="index">
   <a class="skip" href="#main" data-i18n="nav.saltar">Skip to content</a>
@@ -3204,25 +3204,32 @@
 
           <fieldset class="block">
             <legend class="block-title" data-i18n="pago.titulo">Payment</legend>
-            <!-- Cómo paga (solo con el pago con tarjeta encendido): tarjeta ahora mismo, o Revolut como hasta ahora. Lo enseña carrito.js. -->
+            <!-- Con el pago con tarjeta encendido: UNA sola lista (tarjeta todo ahora, tarjeta en dos partes, Revolut). Lo enseña carrito.js. -->
             <div id="metodo-pago" class="metodo-pago" hidden>
               <label class="choice">
-                <input type="radio" name="metodo" value="stripe" checked>
-                <span><strong data-i18n="pago.tarjeta">Card, Apple Pay or Google Pay</strong><span class="help" data-i18n="pago.tarjeta_ayuda">You pay now on Stripe&#x27;s secure page and your replica enters the forge at once.</span></span>
+                <input type="radio" name="pagocomb" value="stripe-completo" checked>
+                <span><strong data-i18n="pago.tarjeta_todo">Card: pay in full</strong><span class="help" id="pc-todo" data-i18n="pago.tarjeta_ayuda">You pay now on Stripe&#x27;s secure page and your replica enters the forge at once.</span></span>
               </label>
               <label class="choice">
-                <input type="radio" name="metodo" value="revolut">
+                <input type="radio" name="pagocomb" value="stripe-dos_partes">
+                <span><strong data-i18n="pago.tarjeta_dos">Card: in two parts</strong><span class="help" id="pc-dos" data-i18n="pago.tarjeta_dos_ayuda">50% now and 50% before shipping, also by card, from My order.</span></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="pagocomb" value="revolut">
                 <span><strong data-i18n="pago.revolut">Revolut</strong><span class="help" data-i18n="pago.revolut_ayuda">We send you the Revolut payment request within 24 hours.</span></span>
               </label>
             </div>
-            <label class="choice">
-              <input type="radio" name="modo" value="completo" checked>
-              <span><strong data-i18n="pago.completo">In one payment</strong><span class="help" data-i18n="pago.completo_ayuda">You pay the whole amount at once.</span></span>
-            </label>
-            <label class="choice">
-              <input type="radio" name="modo" value="dos_partes">
-              <span><strong data-i18n="pago.dos_partes">In two parts</strong><span class="help" data-i18n="pago.dos_partes_ayuda">50% now and 50% before shipping.</span></span>
-            </label>
+            <!-- Un pago o dos partes: sin tarjeta es la única pregunta; con tarjeta solo se enseña al elegir Revolut. -->
+            <div id="modo-pago">
+              <label class="choice">
+                <input type="radio" name="modo" value="completo" checked>
+                <span><strong data-i18n="pago.completo">In one payment</strong><span class="help" data-i18n="pago.completo_ayuda">You pay the whole amount at once.</span></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="modo" value="dos_partes">
+                <span><strong data-i18n="pago.dos_partes">In two parts</strong><span class="help" data-i18n="pago.dos_partes_ayuda">50% now and 50% before shipping.</span></span>
+              </label>
+            </div>
             <p class="pay-info"><span data-i18n="pago.nada_ahora">We don&#x27;t charge anything here.</span> <span id="pago-metodo"></span></p>
             <p class="pay-info" data-i18n="pago.inicio">Printing starts when we receive your payment (or the first payment, if you pay in two parts).</p>
           </fieldset>
