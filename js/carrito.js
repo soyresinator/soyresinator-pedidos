@@ -85,8 +85,11 @@ function etiquetaBoton() {
   const caja = $('metodo-pago');
   if (caja) caja.hidden = !stripeWeb();
   if (!stripeWeb()) { btn.textContent = C.t('res.enviar'); return; }
-  const metodo = C.loadCart().metodo || 'stripe';
-  document.querySelectorAll('input[name="metodo"]').forEach(r => { r.checked = r.value === metodo; });
+  // Una sola lista: tarjeta todo ahora · tarjeta en dos partes · Revolut (y solo con Revolut, «un pago o dos partes» debajo).
+  const c0 = C.loadCart();
+  const comb = (c0.metodo || 'stripe') === 'revolut' ? 'revolut' : 'stripe-' + (c0.modo === 'dos_partes' ? 'dos_partes' : 'completo');
+  document.querySelectorAll('input[name="pagocomb"]').forEach(r => { r.checked = r.value === comb; });
+  if ($('modo-pago')) $('modo-pago').hidden = conTarjeta();
   // Con tarjeta se cobra en Stripe: fuera el «Aquí no se cobra nada». Con Revolut, la solicitud llega por correo.
   const nada = document.querySelector('[data-i18n="pago.nada_ahora"]');
   if (nada) nada.hidden = conTarjeta();
@@ -96,6 +99,17 @@ function etiquetaBoton() {
   if (paso1) { paso1.dataset.i18n = 'conf.paso1_revolut'; paso1.textContent = C.t('conf.paso1_revolut'); }
   const cart = C.loadCart();
   const tot = conTarjeta() && cart.items.length ? totales(cart.items, S.cat, paisDe(cart.pais), S.ship) : null;
+  // Importes en las dos opciones de tarjeta (si el envío aún no tiene precio, el texto general).
+  const tt = cart.items.length ? totales(cart.items, S.cat, paisDe(cart.pais), S.ship) : null;
+  const conImporte = !!tt && !tt.consultar && tt.envio !== null;
+  const mitad = conImporte ? Math.ceil(tt.total / 2) : 0;
+  const pone = (id, k, v) => { const e = $(id); if (e) { e.dataset.i18n = k; e.textContent = C.t(k, v); } };
+  if (conImporte) {
+    pone('pc-todo', 'pago.tarjeta_todo_ayuda', { total: C.money(tt.total) });
+    pone('pc-dos', 'pago.tarjeta_dos_importes', { a: C.money(mitad), b: C.money(tt.total - mitad) });
+    // data-i18n con importes: al cambiar de idioma lo repinta etiquetaBoton (sr:lang), no el traductor general.
+    delete $('pc-todo').dataset.i18n; delete $('pc-dos').dataset.i18n;
+  } else { pone('pc-todo', 'pago.tarjeta_ayuda'); pone('pc-dos', 'pago.tarjeta_dos_ayuda'); }
   if (!tot || tot.consultar || tot.envio === null) { btn.textContent = C.t('res.enviar'); return; }
   btn.textContent = C.t('pago.boton_pagar', { importe: C.money(cart.modo === 'dos_partes' ? Math.ceil(tot.total / 2) : tot.total) });
 }
@@ -766,13 +780,15 @@ function wire() {
   }));
   // Tarjeta (Stripe) o Revolut. ?metodo=revolut llega desde Mi pedido cuando el cliente no terminó el pago con tarjeta.
   if (new URLSearchParams(location.search).get('metodo') === 'revolut') { const c = C.loadCart(); c.metodo = 'revolut'; C.saveCart(c); }
-  document.querySelectorAll('input[name="metodo"]').forEach(r => r.addEventListener('change', () => {
+  document.querySelectorAll('input[name="pagocomb"]').forEach(r => r.addEventListener('change', () => {
     const cart = C.loadCart();
     cart.metodo = r.value === 'revolut' ? 'revolut' : 'stripe';
+    if (cart.metodo === 'stripe') cart.modo = r.value === 'stripe-dos_partes' ? 'dos_partes' : 'completo';
     C.saveCart(cart);
-    C.ev('metodo_pago', { metodo: cart.metodo });
-    etiquetaBoton();
+    C.ev('metodo_pago', { metodo: cart.metodo, modo: cart.modo === 'dos_partes' ? 'dos_partes' : 'completo' });
+    renderResumen();   // repinta el resumen (un pago / dos partes) y el botón
   }));
+  document.addEventListener('sr:lang', () => etiquetaBoton());
 
   // Al corregir un campo, quitamos su error.
   $('ped-form').addEventListener('input', e => clearErr(e.target));

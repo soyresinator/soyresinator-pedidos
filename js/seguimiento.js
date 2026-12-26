@@ -119,7 +119,7 @@ async function vueltaDePago(qs, id) {
     // Ya está en la forja: vaciamos el carrito (se guardan país, modo y método para la próxima vez).
     const cart = C.loadCart();
     if (cart.items.length) { cart.items = []; C.saveCart(cart); }
-    caja({ sello: 'pago.sello_ok', titulo: 'pago.recibido_titulo', txt: r.pago === 'parcial' ? 'pago.recibido_mitad' : 'pago.recibido_txt', vars: { id }, ok: true });
+    caja({ sello: 'pago.sello_ok', titulo: 'pago.recibido_titulo', txt: r.pago === 'parcial' ? 'pago.recibido_mitad' : (r.parte === 'segunda' ? 'pago.recibido_resto' : 'pago.recibido_txt'), vars: { id }, ok: true });
     // Con la clave del área privada que da el servidor enseñamos el pedido sin pedir el email.
     if (typeof r.acceso === 'string' && RE_CLAVE.test(r.acceso)) { clave = { id, k: r.acceso }; await consultar(); }
     $('seg-pago').focus();
