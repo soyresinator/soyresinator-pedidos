@@ -4,6 +4,7 @@
   "telefono": "+34 672 065 300",
   "analitica_cf": "82db54a11bfe44d099dce0bd6a1ad98c",
   "instagram": "soyresinator",
+  "pago_stripe": true,
   "legal": {
     "titular": "Nicole Canesin Costa",
     "nif": "Z2857646Q",
