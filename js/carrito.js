@@ -84,6 +84,7 @@ function etiquetaBoton() {
   if (!btn || enviando) return;
   const caja = $('metodo-pago');
   if (caja) caja.hidden = !stripeWeb();
+  if ($('pago-marcas')) $('pago-marcas').hidden = !conTarjeta();
   if (!stripeWeb()) { btn.textContent = C.t('res.enviar'); return; }
   // Una sola lista: tarjeta todo ahora · tarjeta en dos partes · Revolut (y solo con Revolut, «un pago o dos partes» debajo).
   const c0 = C.loadCart();
