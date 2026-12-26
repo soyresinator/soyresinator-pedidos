@@ -25,8 +25,8 @@
   <link rel="apple-touch-icon" href="/img/logo/apple-touch-icon.png">
   <link rel="stylesheet" href="css/fonts.css?v=20261129">
   <link rel="stylesheet" href="css/styles.css?v=20270111">
-  <link rel="stylesheet" href="css/forja.css?v=20270114">
-  <script type="module" src="js/seguimiento.js?v=20261129"></script>
+  <link rel="stylesheet" href="css/forja.css?v=20270116">
+  <script type="module" src="js/seguimiento.js?v=20270116"></script>
 </head>
 <body data-meta="pedido">
   <a class="skip" href="#main" data-i18n="nav.saltar">Skip to content</a>
@@ -57,6 +57,15 @@
   <main id="main" class="wrap order">
     <h1 class="page-title" data-i18n="seg.titulo">Track your order</h1>
     <p class="lead" data-i18n="seg.intro">Enter your order ID and the email you ordered with.</p>
+
+    <!-- Vuelta del pago con tarjeta (?id&kp&pago=cs_… o pago=cancelado). Lo rellena seguimiento.js. -->
+    <section id="seg-pago" class="block notice" hidden aria-live="polite" tabindex="-1">
+      <p class="id-label" id="seg-pago-sello"></p>
+      <h2 class="status-title" id="seg-pago-titulo"></h2>
+      <p id="seg-pago-txt"></p>
+      <button id="seg-pago-btn" class="btn btn-primary btn-block btn-lg" type="button" hidden></button>
+      <a class="btn btn-ghost btn-block" id="seg-pago-alt" href="./?metodo=revolut#pedido" hidden data-i18n="pago.alt_revolut">Pay with Revolut instead</a>
+    </section>
 
     <!-- Sin atributos name ni action: aunque falle el JS, el email nunca acaba en la URL. -->
     <form id="seg-form" class="block" novalidate>

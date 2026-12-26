@@ -2927,9 +2927,9 @@
   </script>
   <!-- /jsonld -->
   <link rel="stylesheet" href="css/styles.css?v=20270111">
-  <link rel="stylesheet" href="css/forja.css?v=20270114">
+  <link rel="stylesheet" href="css/forja.css?v=20270116">
   <link rel="preload" as="image" href="img/forja/puerta.webp?v=20270112" fetchpriority="high">
-  <script type="module" src="js/catalogo.js?v=20270115"></script>
+  <script type="module" src="js/catalogo.js?v=20270116"></script>
 </head>
 <body data-meta="index">
   <a class="skip" href="#main" data-i18n="nav.saltar">Skip to content</a>
@@ -3204,6 +3204,17 @@
 
           <fieldset class="block">
             <legend class="block-title" data-i18n="pago.titulo">Payment</legend>
+            <!-- Cómo paga (solo con el pago con tarjeta encendido): tarjeta ahora mismo, o Revolut como hasta ahora. Lo enseña carrito.js. -->
+            <div id="metodo-pago" class="metodo-pago" hidden>
+              <label class="choice">
+                <input type="radio" name="metodo" value="stripe" checked>
+                <span><strong data-i18n="pago.tarjeta">Card, Apple Pay or Google Pay</strong><span class="help" data-i18n="pago.tarjeta_ayuda">You pay now on Stripe&#x27;s secure page and your replica enters the forge at once.</span></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="metodo" value="revolut">
+                <span><strong data-i18n="pago.revolut">Revolut</strong><span class="help" data-i18n="pago.revolut_ayuda">We send you the Revolut payment request within 24 hours.</span></span>
+              </label>
+            </div>
             <label class="choice">
               <input type="radio" name="modo" value="completo" checked>
               <span><strong data-i18n="pago.completo">In one payment</strong><span class="help" data-i18n="pago.completo_ayuda">You pay the whole amount at once.</span></span>
