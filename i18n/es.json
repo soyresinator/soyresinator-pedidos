@@ -417,6 +417,7 @@
   "pago.tarjeta": "Tarjeta, Apple Pay o Google Pay",
   "pago.tarjeta_ayuda": "Pagas ahora en la página segura de Stripe y tu réplica entra en la forja al momento.",
   "pago.tarjeta_cargo": "El cargo aparecerá en tu extracto como SOYRESINATOR.",
+  "pago.marcas": "Pago seguro en Stripe. Los métodos disponibles dependen de tu país.",
   "pago.revolut": "Revolut",
   "pago.revolut_ayuda": "Te enviamos la solicitud de pago de Revolut en menos de 24 horas.",
   "pago.revolut_metodo": "Te enviaremos la solicitud de pago de Revolut por correo en menos de 24 horas.",

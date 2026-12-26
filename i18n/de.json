@@ -417,6 +417,7 @@
   "pago.tarjeta": "Karte, Apple Pay oder Google Pay",
   "pago.tarjeta_ayuda": "Du zahlst jetzt auf der sicheren Seite von Stripe und deine Replik kommt sofort in die Schmiede.",
   "pago.tarjeta_cargo": "Die Abbuchung erscheint auf deinem Kontoauszug als SOYRESINATOR.",
+  "pago.marcas": "Sichere Zahlung über Stripe. Die verfügbaren Zahlungsarten hängen von deinem Land ab.",
   "pago.revolut": "Revolut",
   "pago.revolut_ayuda": "Wir senden dir die Revolut-Zahlungsanforderung innerhalb von 24 Stunden.",
   "pago.revolut_metodo": "Wir senden dir die Revolut-Zahlungsanforderung innerhalb von 24 Stunden per E-Mail.",

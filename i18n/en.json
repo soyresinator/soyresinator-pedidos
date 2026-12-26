@@ -417,6 +417,7 @@
   "pago.tarjeta": "Card, Apple Pay or Google Pay",
   "pago.tarjeta_ayuda": "You pay now on Stripe's secure page and your replica enters the forge at once.",
   "pago.tarjeta_cargo": "The charge will appear on your statement as SOYRESINATOR.",
+  "pago.marcas": "Secure payment on Stripe. Available methods depend on your country.",
   "pago.revolut": "Revolut",
   "pago.revolut_ayuda": "We send you the Revolut payment request within 24 hours.",
   "pago.revolut_metodo": "We'll email you the Revolut payment request within 24 hours.",

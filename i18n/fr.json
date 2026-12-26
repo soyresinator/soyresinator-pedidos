@@ -417,6 +417,7 @@
   "pago.tarjeta": "Carte, Apple Pay ou Google Pay",
   "pago.tarjeta_ayuda": "Tu paies maintenant sur la page sécurisée de Stripe et ta réplique entre aussitôt dans la forge.",
   "pago.tarjeta_cargo": "Le débit apparaîtra sur ton relevé sous le nom SOYRESINATOR.",
+  "pago.marcas": "Paiement sécurisé sur Stripe. Les moyens disponibles dépendent de ton pays.",
   "pago.revolut": "Revolut",
   "pago.revolut_ayuda": "Nous t'envoyons la demande de paiement Revolut sous 24 heures.",
   "pago.revolut_metodo": "Nous t'enverrons la demande de paiement Revolut par e-mail sous 24 heures.",
