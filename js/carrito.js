@@ -10,6 +10,9 @@ const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RE_ID = /^SR-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 
 let S = null;              // estado compartido con catalogo.js
+const RE_PREFIJO = /^\+\d{1,4}$/;
+let intento = { huella: '', clave: '' }; // clave del pedido que se está enviando (ver enviar)
+const claveNueva = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
 let prefijoTocado = false; // si el cliente escribe su prefijo, ya no lo cambiamos al cambiar de país
 let enviando = false;
 let notaTimer = null;
@@ -473,7 +476,7 @@ export function setPais(code) {
   }
   C.saveCart(cart);
   if (quitado) C.toast(C.t('ped.montaje_quitado'));
-  if (pais && !prefijoTocado) $('f-prefijo').value = pais.prefijo;
+  if (pais && (!prefijoTocado || !RE_PREFIJO.test($('f-prefijo').value.trim()))) { $('f-prefijo').value = pais.prefijo; prefijoTocado = false; }
   if (picker) picker.paint();
   document.dispatchEvent(new CustomEvent('sr:pais'));
   if (!$('pedido').hidden && !$('ped-main').hidden) {
@@ -761,6 +764,8 @@ function wire() {
   });
 
   $('f-prefijo').addEventListener('input', () => { prefijoTocado = true; });
+  $('f-prefijo').addEventListener('change', arreglarTelefono);
+  $('f-telefono').addEventListener('change', arreglarTelefono);
 
   $('envio-tipo').addEventListener('change', e => {
     if (e.target.name !== 'envio') return;
@@ -850,15 +855,31 @@ function clearErr(el) {
   if (e) e.textContent = '';
 }
 
+/** El prefijo no debe frenar a nadie: se acepta «34», «0034» o «+34 », y si falta o no vale se pone el del país.
+ *  Si el teléfono viene con el prefijo delante (autorrelleno: «+34 600…»), se le quita. */
+function arreglarTelefono() {
+  const pre = $('f-prefijo'), tel = $('f-telefono'), pais = paisActual();
+  let p = pre.value.replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/(?!^)\+/g, '');
+  if (/^\d{1,4}$/.test(p)) p = '+' + p;
+  if (!RE_PREFIJO.test(p) && pais) { p = pais.prefijo; prefijoTocado = false; }
+  if (pre.value !== p) { pre.value = p; clearErr(pre); }
+  const t = tel.value.trim().replace(/^00/, '+');
+  if (t.charAt(0) === '+' && RE_PREFIJO.test(p)) {
+    const junto = t.replace(/[^\d+]/g, '');
+    if (junto.indexOf(p) === 0 && junto.length > p.length + 5) { tel.value = junto.slice(p.length); clearErr(tel); }
+  }
+}
+
 function validarFormulario() {
   document.querySelectorAll('#ped-form [aria-invalid="true"]').forEach(clearErr);
   const errs = [];
   const v = id => $(id).value.trim();
+  arreglarTelefono();
 
   if (v('f-nombre').length < 2) errs.push(setErr('f-nombre', 'err.requerido'));
   if (!v('f-email')) errs.push(setErr('f-email', 'err.requerido'));
   else if (!RE_EMAIL.test(v('f-email'))) errs.push(setErr('f-email', 'err.email'));
-  if (!/^\+\d{1,4}$/.test(v('f-prefijo'))) errs.push(setErr('f-prefijo', 'err.prefijo'));
+  if (!RE_PREFIJO.test(v('f-prefijo'))) errs.push(setErr('f-prefijo', 'err.prefijo'));
   const digitos = v('f-telefono').replace(/[\s().-]/g, '');
   if (!digitos) errs.push(setErr('f-telefono', 'err.requerido'));
   else if (!/^\d{6,15}$/.test(digitos)) errs.push(setErr('f-telefono', 'err.telefono'));
@@ -943,22 +964,33 @@ async function enviar(e) {
   btn.disabled = true;
   btn.textContent = C.t('res.enviando');
 
+  // El mismo pedido lleva la misma clave aunque se reenvíe: el servidor no lo guarda dos veces.
+  // Si el cliente cambia algo (carrito o datos), es otro pedido y otra clave.
+  const huella = JSON.stringify(body);
+  if (intento.huella !== huella) intento = { huella, clave: claveNueva() };
+  body.intento = intento.clave;
+
   let res = null;
   try {
     if (!S.cfg.api_url) throw new Error('sin api_url');
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 30000);
-    try {
-      // text/plain evita la petición previa de CORS que Apps Script no responde.
-      const r = await fetch(S.cfg.api_url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body),
-        signal: ctl.signal
-      });
-      res = await r.json();
-    } finally {
-      clearTimeout(timer);
+    // El servidor a veces tarda o no contesta: se reintenta una vez solo antes de enseñar un error.
+    for (let n = 0; n < 2 && !res; n++) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), n ? 40000 : 25000);
+      try {
+        // text/plain evita la petición previa de CORS que Apps Script no responde.
+        const r = await fetch(S.cfg.api_url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body),
+          signal: ctl.signal
+        });
+        res = await r.json();
+      } catch (err) {
+        if (n) throw err;
+      } finally {
+        clearTimeout(timer);
+      }
     }
   } catch (err) {
     res = { ok: false, error: 'envio_fallido' };

@@ -78,7 +78,9 @@ async function irAPagar(datos, btn) {
   const texto = btn.textContent;
   btn.disabled = true;
   btn.textContent = C.t('pago.yendo');
-  const r = await post({ accion: 'pago', ...datos });
+  let r = await post({ accion: 'pago', ...datos }, 20000);
+  // El servidor de pago a veces tarda en contestar: un segundo intento solo, antes de enseñar el error.
+  if (r && r.ok === false && (r.error === 'envio_fallido' || r.error === 'servidor')) r = await post({ accion: 'pago', ...datos });
   if (r && r.ok === true && typeof r.pago_url === 'string' && RE_STRIPE.test(r.pago_url)) {
     C.ev('pago_stripe_abrir', { parte: datos.k ? 'reintento' : 'resto' });
     location.href = r.pago_url;
