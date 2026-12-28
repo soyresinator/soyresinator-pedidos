@@ -267,14 +267,15 @@ function pintar(r) {
     (r.actualizado ? `<p class="help">${C.esc(C.t('seg.actualizado', { fecha: fecha(r.actualizado) }))}</p>` : '');
   $('seg-resultado').hidden = false;
 
-  // Mitad pagada con tarjeta: botón para pagar el resto (el servidor dice si se puede con pago_tarjeta).
+  // Botón de pago con tarjeta (el servidor dice si se puede con pago_tarjeta): el 50 % restante,
+  // o el primer pago de un pedido que se hizo sin tarjeta y sigue sin cobrar.
   const viejo = $('r-resto');
   if (viejo) viejo.remove();
   const quien = emailConsulta ? { email: emailConsulta } : (clave && clave.id === r.id ? { acceso: clave.k } : null);
-  if (!cancelado && pago === 'parcial' && r.pago_tarjeta === true && quien) {
+  if (!cancelado && (pago === 'parcial' || pago === 'pendiente') && r.pago_tarjeta === true && quien) {
     const b = document.createElement('button');
     b.id = 'r-resto'; b.type = 'button'; b.className = 'btn btn-primary btn-block btn-lg';
-    b.textContent = C.t('pago.pagar_resto');
+    b.textContent = C.t(pago === 'parcial' ? 'pago.pagar_resto' : 'pago.pagar_tarjeta');
     b.addEventListener('click', () => irAPagar({ id: r.id, ...quien }, b));
     $('r-datos').after(b);
   }
