@@ -1,6 +1,7 @@
-// Soy Resinator · analítica propia (anónima, sin cookies y sin guardar nada en el navegador)
+// Soy Resinator · analítica propia (anónima y sin cookies)
 // Cada carga de página es una visita con un identificador aleatorio que vive solo en memoria. Catálogo, carrito y
-// pedido están en index.html, así que el recorrido completo queda en la misma visita.
+// pedido están en index.html, así que el recorrido completo queda en la misma visita. Única excepción: al ir a pagar
+// con tarjeta, ese identificador se guarda en la pestaña hasta volver de Stripe, para anotar el pedido solo si se paga.
 // Se anotan: página (sin parámetros: pedido.html y manual.html llevan códigos en la URL), de dónde viene la visita
 // (dominio de origen y utm_*), idioma, tipo de dispositivo, zona horaria, secciones y réplicas vistas, carrito, pedido y
 // salida (tiempo visible, hasta dónde bajó y qué había en el carrito). Nada de datos de contacto ni de IP.
@@ -70,9 +71,34 @@ export function initAnalitica(cfg, h) {
 /** Anota un evento. tipo: palabra corta; datos: objeto pequeño con textos o números. */
 export function ev(tipo, datos) {
   if (!activo) return;
+  // Pedido con tarjeta: no cuenta como pedido hasta que Stripe lo cobra. Al salir hacia Stripe se guarda en la pestaña
+  // (sessionStorage) y aquí solo se anota que fue a pagar; el «pedido» se anota al volver pagado, en la visita original.
+  if (tipo === 'pedido_pago') {
+    ssSet(K_PAGO, JSON.stringify({ s: sesion, seg: Math.round((Date.now() - t0) / 1000), t: Date.now(), d: datos || {}, pr: prueba ? 1 : 0 }));
+    cola.push(['pago_stripe_abrir', Math.round((Date.now() - t0) / 1000), { parte: 'pedido' }]);
+    enviar(false);
+    return;
+  }
+  if (tipo === 'pago_stripe' && datos && datos.r === 'ok') pedidoPagado();
   if (tipo === 'pedido') pedidoHecho = true;
   cola.push([String(tipo).slice(0, 20), Math.round((Date.now() - t0) / 1000), datos || {}]);
   if (cola.length >= MAX_COLA || tipo === 'pedido') enviar(false);
+}
+
+const K_PAGO = 'sr_an_pago';
+function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } }
+/** Vuelta de Stripe con el pago hecho: ahora sí se anota el «pedido», con el identificador de la visita en la que se hizo
+ *  (así conserva su origen y su campaña). El segundo 50 % no pasa por aquí: no hay nada guardado. */
+function pedidoPagado() {
+  let p = null;
+  try { p = JSON.parse(ssGet(K_PAGO) || 'null'); } catch (e) { /* nada */ }
+  ssSet(K_PAGO, null);
+  if (!p || !/^[a-z0-9]{6,16}$/.test(String(p.s || '')) || !api) return;
+  const seg = Math.max(0, Math.min(86400, Math.round((Number(p.seg) || 0) + (Date.now() - (Number(p.t) || Date.now())) / 1000)));
+  const cuerpo = { accion: 'ev', s: p.s, e: [['pedido', seg, p.d && typeof p.d === 'object' ? p.d : {}]] };
+  if (p.pr) cuerpo.m = { pr: 1 };
+  fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo), keepalive: true }).catch(() => {});
 }
 
 function pausar() { if (desde) { visibleMs += Date.now() - desde; desde = 0; } }

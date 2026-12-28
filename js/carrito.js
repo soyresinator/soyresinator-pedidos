@@ -971,10 +971,12 @@ async function enviar(e) {
 
   // Nunca mostramos un ID que no venga del servidor.
   if (res && res.ok === true && typeof res.id === 'string' && RE_ID.test(res.id)) {
-    C.ev('pedido', { n: body.items.length, pids: body.items.map(i => i.pid).join(',').slice(0, 200), total: Math.round(body.total_cliente || 0),
+    // Con tarjeta no cuenta como pedido hasta que se paga: «pedido_pago» lo deja en espera y se anota al volver de Stripe.
+    const aStripe = typeof res.pago_url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(res.pago_url);
+    C.ev(aStripe ? 'pedido_pago' : 'pedido', { n: body.items.length, pids: body.items.map(i => i.pid).join(',').slice(0, 200), total: Math.round(body.total_cliente || 0),
       pais: body.pais, envio: body.envio, modo: body.modo_pago, ...(body.metodo_pago ? { metodo: body.metodo_pago } : {}) });
     // Con tarjeta: el pedido espera en el servidor y el cliente paga en Stripe. El carrito se vacía al volver pagado (Mi pedido).
-    if (typeof res.pago_url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(res.pago_url)) {
+    if (aStripe) {
       btn.disabled = true;
       btn.textContent = C.t('pago.yendo');
       location.href = res.pago_url;
