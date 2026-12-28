@@ -97,7 +97,7 @@
         "h": "Como se faz um pedido",
         "p": [
           "Você escolhe as réplicas, as cores e os extras, preenche os seus dados e envia o pedido, sem criar conta. Ao enviar, recebe um ID de pedido na tela e por e-mail.",
-          "Em até 24 horas enviamos um link de pagamento seguro. O seu pedido entra em produção quando recebemos o pagamento, ou o primeiro pagamento se você pagar em duas partes."
+          "Ao finalizar o pedido, você paga com cartão na página de pagamento segura da Stripe, ou escolhe Revolut e enviamos a solicitação de pagamento por e-mail em até 24 horas. O seu pedido entra em produção quando recebemos o pagamento, ou o primeiro pagamento se você pagar em duas partes."
         ]
       },
       {
@@ -113,7 +113,7 @@
         "h": "Pagamento",
         "p": [
           "Você pode pagar o pedido completo ou em duas partes: 50 % para começar e os 50 % restantes antes do envio.",
-          "Depois de confirmarmos o seu pedido, enviamos um link de pagamento seguro e você paga com cartão. Na União Europeia também pode pagar por transferência bancária. No site não se cobra nada. A cobrança aparecerá no seu extrato como SOYRESINATOR.",
+          "Você paga ao fazer o pedido, com cartão, Apple Pay ou Google Pay, na página de pagamento segura da Stripe, nosso provedor de pagamentos. Nós nunca vemos nem guardamos os dados do seu cartão. Se preferir, escolha Revolut e enviamos a solicitação de pagamento por e-mail em até 24 horas. Na União Europeia você também pode pedir para pagar por transferência bancária. A cobrança do cartão aparecerá no seu extrato como SOYRESINATOR.",
           "Se não recebermos o primeiro pagamento em {dias_pago} dias a partir do pedido, podemos cancelá-lo. Se você pagar em duas partes, enviamos a réplica quando recebemos o segundo pagamento."
         ]
       },
@@ -252,7 +252,7 @@
       {
         "h": "Como se paga?",
         "p": [
-          "Depois de confirmarmos o seu pedido, enviamos um link de pagamento seguro. Pague com cartão. Na UE também pode pagar por transferência bancária. A cobrança aparecerá no seu extrato como SOYRESINATOR."
+          "Com cartão, Apple Pay ou Google Pay, na hora de fazer o pedido, na página de pagamento segura da Stripe. Nós nunca vemos os dados do seu cartão. Se preferir Revolut, escolha essa opção e enviamos a solicitação de pagamento por e-mail em até 24 horas. Você pode pagar tudo de uma vez ou em duas partes. A cobrança do cartão aparecerá no seu extrato como SOYRESINATOR."
         ]
       },
       {

@@ -97,7 +97,7 @@
         "h": "Comment passer commande",
         "p": [
           "Tu choisis les répliques, les couleurs et les extras, tu remplis tes coordonnées et tu envoies la commande, sans créer de compte. À l'envoi, tu reçois un identifiant de commande à l'écran et par e-mail.",
-          "Sous 24 heures, nous t'envoyons un lien de paiement sécurisé. Ta commande passe en production à réception du paiement, ou du premier paiement si tu paies en deux fois."
+          "À la fin de la commande, tu paies par carte sur la page de paiement sécurisée de Stripe, ou tu choisis Revolut et nous t'envoyons la demande de paiement par e-mail sous 24 heures. Ta commande passe en production à réception du paiement, ou du premier paiement si tu paies en deux fois."
         ]
       },
       {
@@ -113,7 +113,7 @@
         "h": "Paiement",
         "p": [
           "Tu peux payer la commande en une fois ou en deux fois : 50 % pour démarrer et les 50 % restants avant l'expédition.",
-          "Après confirmation de ta commande, nous t'envoyons un lien de paiement sécurisé et tu paies par carte. Dans l'Union européenne, tu peux aussi payer par virement bancaire. Rien n'est débité sur le site. Le débit apparaîtra sur ton relevé sous le nom SOYRESINATOR.",
+          "Tu paies au moment de la commande, par carte, Apple Pay ou Google Pay, sur la page de paiement sécurisée de Stripe, notre prestataire de paiement. Nous ne voyons ni ne conservons jamais les données de ta carte. Si tu préfères, choisis Revolut et nous t'envoyons la demande de paiement par e-mail sous 24 heures. Dans l'Union européenne, tu peux aussi nous demander de payer par virement bancaire. Le débit de la carte apparaîtra sur ton relevé sous le nom SOYRESINATOR.",
           "Si nous ne recevons pas le premier paiement dans les {dias_pago} jours suivant la commande, nous pouvons l'annuler. Si tu paies en deux fois, nous expédions la réplique à réception du second paiement."
         ]
       },
@@ -252,7 +252,7 @@
       {
         "h": "Comment payer ?",
         "p": [
-          "Après confirmation de ta commande, nous t'envoyons un lien de paiement sécurisé. Paie par carte. Dans l'UE, tu peux aussi payer par virement bancaire. Le débit apparaîtra sur ton relevé sous le nom SOYRESINATOR."
+          "Par carte, Apple Pay ou Google Pay, au moment de la commande, sur la page de paiement sécurisée de Stripe. Nous ne voyons jamais les données de ta carte. Si tu préfères Revolut, choisis-le et nous t'envoyons la demande de paiement par e-mail sous 24 heures. Tu peux payer en une fois ou en deux fois. Le débit de la carte apparaîtra sur ton relevé sous le nom SOYRESINATOR."
         ]
       },
       {

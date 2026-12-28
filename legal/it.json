@@ -97,7 +97,7 @@
         "h": "Come si fa un ordine",
         "p": [
           "Scegli le repliche, i colori e gli extra, inserisci i tuoi dati e invii l'ordine, senza creare un account. All'invio ricevi un ID ordine sullo schermo e via e-mail.",
-          "Entro 24 ore ti inviamo un link di pagamento sicuro. Il tuo ordine entra in produzione quando riceviamo il pagamento, o il primo pagamento se paghi in due parti."
+          "Alla fine dell'ordine paghi con carta sulla pagina di pagamento sicura di Stripe, oppure scegli Revolut e ti inviamo la richiesta di pagamento via e-mail entro 24 ore. Il tuo ordine entra in produzione quando riceviamo il pagamento, o il primo pagamento se paghi in due parti."
         ]
       },
       {
@@ -113,7 +113,7 @@
         "h": "Pagamento",
         "p": [
           "Puoi pagare l'ordine in un'unica soluzione o in due rate: il 50% per iniziare e il restante 50% prima della spedizione.",
-          "Dopo aver confermato il tuo ordine, ti inviamo un link di pagamento sicuro e paghi con carta. Nell'Unione europea puoi pagare anche con bonifico bancario. Sul sito non viene addebitato nulla. L'addebito comparirà sul tuo estratto conto come SOYRESINATOR.",
+          "Paghi al momento dell'ordine, con carta, Apple Pay o Google Pay, sulla pagina di pagamento sicura di Stripe, il nostro fornitore di pagamenti. Non vediamo né conserviamo mai i dati della tua carta. Se preferisci, scegli Revolut e ti inviamo la richiesta di pagamento via e-mail entro 24 ore. Nell'Unione europea puoi anche chiederci di pagare con bonifico bancario. L'addebito della carta comparirà sul tuo estratto conto come SOYRESINATOR.",
           "Se non riceviamo il primo pagamento entro {dias_pago} giorni dall'ordine, possiamo annullarlo. Se paghi in due rate, spediamo la replica quando riceviamo la seconda."
         ]
       },
@@ -252,7 +252,7 @@
       {
         "h": "Come si paga?",
         "p": [
-          "Dopo aver confermato il tuo ordine, ti inviamo un link di pagamento sicuro. Paghi con carta. Nell'UE puoi pagare anche con bonifico bancario. L'addebito comparirà sul tuo estratto conto come SOYRESINATOR."
+          "Con carta, Apple Pay o Google Pay, al momento dell'ordine, sulla pagina di pagamento sicura di Stripe. Non vediamo mai i dati della tua carta. Se preferisci Revolut, sceglilo e ti inviamo la richiesta di pagamento via e-mail entro 24 ore. Puoi pagare tutto subito o in due rate. L'addebito della carta comparirà sul tuo estratto conto come SOYRESINATOR."
         ]
       },
       {

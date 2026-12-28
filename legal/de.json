@@ -97,7 +97,7 @@
         "h": "So funktioniert die Bestellung",
         "p": [
           "Du wählst die Repliken, Farben und Extras, gibst deine Daten ein und sendest die Bestellung ab, ohne ein Konto anzulegen. Beim Absenden erhältst du eine Bestell-ID auf dem Bildschirm und per E-Mail.",
-          "Innerhalb von 24 Stunden schicken wir dir einen sicheren Zahlungslink. Deine Bestellung geht in Produktion, sobald die Zahlung eingeht, bzw. die erste Zahlung, wenn du in zwei Raten zahlst."
+          "Am Ende der Bestellung zahlst du mit Karte auf der sicheren Zahlungsseite von Stripe, oder du wählst Revolut und wir schicken dir die Zahlungsanforderung innerhalb von 24 Stunden per E-Mail. Deine Bestellung geht in Produktion, sobald die Zahlung eingeht, bzw. die erste Zahlung, wenn du in zwei Raten zahlst."
         ]
       },
       {
@@ -113,7 +113,7 @@
         "h": "Zahlung",
         "p": [
           "Du kannst die ganze Bestellung auf einmal oder in zwei Raten zahlen: 50 % zum Start und die restlichen 50 % vor dem Versand.",
-          "Sobald wir deine Bestellung bestätigt haben, schicken wir dir einen sicheren Zahlungslink und du zahlst mit Karte. In der Europäischen Union kannst du auch per Banküberweisung zahlen. Auf der Website wird nichts abgebucht. Die Abbuchung erscheint auf deinem Kontoauszug als SOYRESINATOR.",
+          "Du zahlst beim Bestellen mit Karte, Apple Pay oder Google Pay auf der sicheren Zahlungsseite von Stripe, unserem Zahlungsanbieter. Wir sehen und speichern deine Kartendaten nie. Wenn dir das lieber ist, wähle Revolut und wir schicken dir die Zahlungsanforderung innerhalb von 24 Stunden per E-Mail. In der Europäischen Union kannst du uns auch um Zahlung per Banküberweisung bitten. Die Kartenabbuchung erscheint auf deinem Kontoauszug als SOYRESINATOR.",
           "Geht die erste Zahlung nicht innerhalb von {dias_pago} Tagen nach der Bestellung ein, können wir sie stornieren. Bei zwei Raten versenden wir die Replik nach Eingang der zweiten Rate."
         ]
       },
@@ -252,7 +252,7 @@
       {
         "h": "Wie bezahle ich?",
         "p": [
-          "Sobald wir deine Bestellung bestätigt haben, schicken wir dir einen sicheren Zahlungslink. Du zahlst mit Karte. In der EU kannst du auch per Banküberweisung zahlen. Die Abbuchung erscheint auf deinem Kontoauszug als SOYRESINATOR."
+          "Mit Karte, Apple Pay oder Google Pay, direkt beim Bestellen, auf der sicheren Zahlungsseite von Stripe. Wir sehen deine Kartendaten nie. Wenn dir Revolut lieber ist, wähle es aus und wir schicken dir die Zahlungsanforderung innerhalb von 24 Stunden per E-Mail. Du kannst alles auf einmal oder in zwei Raten zahlen. Die Kartenabbuchung erscheint auf deinem Kontoauszug als SOYRESINATOR."
         ]
       },
       {

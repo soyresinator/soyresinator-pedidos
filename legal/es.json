@@ -97,7 +97,7 @@
         "h": "Cómo se hace un pedido",
         "p": [
           "Eliges las réplicas, los colores y los extras, rellenas tus datos y envías el pedido, sin crear cuenta. Al enviarlo recibes un ID de pedido en pantalla y por correo.",
-          "En menos de 24 horas te enviamos un enlace de pago seguro. Tu pedido entra en producción cuando recibimos el pago, o el primer pago si pagas en dos partes."
+          "Al terminar el pedido pagas con tarjeta en la página de pago segura de Stripe, o eliges Revolut y te enviamos la solicitud de pago por correo en menos de 24 horas. Tu pedido entra en producción cuando recibimos el pago, o el primer pago si pagas en dos partes."
         ]
       },
       {
@@ -113,7 +113,7 @@
         "h": "Pago",
         "p": [
           "Puedes pagar el pedido completo o en dos partes: el 50 % para empezar y el 50 % restante antes del envío.",
-          "Cuando confirmemos tu pedido, te enviamos un enlace de pago seguro y pagas con tarjeta. Si estás en la Unión Europea, también puedes pagar por transferencia bancaria. En la web no se cobra nada. El cargo aparecerá en tu extracto como SOYRESINATOR.",
+          "Pagas al hacer el pedido, con tarjeta, Apple Pay o Google Pay, en la página de pago segura de Stripe, nuestro proveedor de pagos. Nosotros no vemos ni guardamos los datos de tu tarjeta. Si lo prefieres, elige Revolut y te enviamos la solicitud de pago por correo en menos de 24 horas. Si estás en la Unión Europea, también puedes pedirnos pagar por transferencia bancaria. El cargo de la tarjeta aparecerá en tu extracto como SOYRESINATOR.",
           "Si no recibimos el primer pago en {dias_pago} días desde el pedido, podemos cancelarlo. Si pagas en dos partes, enviamos la réplica cuando recibimos el segundo pago."
         ]
       },
@@ -252,7 +252,7 @@
       {
         "h": "¿Cómo se paga?",
         "p": [
-          "Cuando confirmemos tu pedido, te enviamos un enlace de pago seguro. Paga con tarjeta. En la UE también puedes pagar por transferencia bancaria. El cargo aparecerá en tu extracto como SOYRESINATOR."
+          "Con tarjeta, Apple Pay o Google Pay, en el momento de hacer el pedido, en la página de pago segura de Stripe. Nosotros no vemos los datos de tu tarjeta. Si prefieres Revolut, elígelo y te enviamos la solicitud de pago por correo en menos de 24 horas. Puedes pagar todo de una vez o en dos partes. El cargo de la tarjeta aparecerá en tu extracto como SOYRESINATOR."
         ]
       },
       {
