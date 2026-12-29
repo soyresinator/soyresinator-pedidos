@@ -252,7 +252,14 @@ function pintar(r) {
     } else f = C.t('seg.fecha_sin'); // sin fecha, o ya pasada y aún sin salir
     fila('seg.fecha', C.esc(f));
     if (r.servicio) fila('seg.servicio', C.esc(r.servicio));
-    if (r.tracking) fila('seg.tracking', `<span class="mono">${C.esc(r.tracking)}</span>`);
+    if (r.tracking) {
+      // Solo enviamos con Correos: el número enlaza a su localizador con el número ya puesto.
+      const esCorreos = /correos/i.test(r.servicio || '') || /^[A-Z]{2}\d{9}ES$/i.test(r.tracking);
+      const num = `<span class="mono">${C.esc(r.tracking)}</span>`;
+      fila('seg.tracking', esCorreos
+        ? `<a href="https://www.correos.es/es/es/herramientas/localizador/envios/detalle?tracking-number=${encodeURIComponent(r.tracking)}" target="_blank" rel="noopener">${num}</a>`
+        : num);
+    }
     // Manuales de montaje: el servidor solo los da cuando el pedido ya ha salido (enlace firmado que caduca).
     const mans = (Array.isArray(r.manuales) ? r.manuales : []).filter(x => x && /^[a-z0-9-]{1,40}$/.test(x.m) && /^\d+$/.test(String(x.e)) && /^[0-9a-f]{32}$/.test(x.k));
     if (mans.length) {
