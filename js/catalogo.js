@@ -41,6 +41,7 @@ async function main() {
   P.initPedido(state);
   paintFloat();
   entrada(state, personalizar);   // no se espera: la página sigue aunque el 3D tarde o falle
+  versionDelHash();
 
   document.addEventListener('sr:lang', () => { fillCountries(); paintPriceNote(); render(); });
   document.addEventListener('sr:pais', () => { fillCountries(); paintPriceNote(); render(); });
@@ -264,6 +265,7 @@ function render() {
   box.querySelectorAll('img[data-ph]').forEach(img => {
     img.addEventListener('error', () => img.remove(), { once: true });
   });
+  familiasListas(box);
   box.querySelectorAll('.media').forEach(carrusel);
   box.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => add(b.dataset.add)));
   box.querySelectorAll('[data-editor]').forEach(b => b.addEventListener('click', () => personalizar(b.dataset.editor)));
@@ -278,18 +280,107 @@ function render() {
 function filas(prods, tax) {
   let html = '', i = 0;
   while (i < prods.length) {
-    const f = prods[i].fila;
-    if (!f) { html += card(prods[i++], tax); continue; }
-    const g = [];
-    while (i < prods.length && prods[i].fila === f) g.push(prods[i++]);
-    html += `
-      <div class="fila" role="group" aria-labelledby="fila-${f}">
-        <p class="fila-head"><span class="fila-title" id="fila-${f}">${C.esc(C.t('fila.' + f))} · ${g.length}</span><span class="fila-hint" aria-hidden="true">${C.esc(C.t('fila.desliza'))}</span></p>
-        <div class="fila-track">${g.map(p => card(p, tax)).join('')}</div>
-      </div>`;
+    const fam = FAMILIAS.find(f => f.ids[0] === prods[i].id);
+    if (fam) {
+      const g = fam.ids.map(id => prods.find(p => p.id === id)).filter(Boolean);
+      html += familia(fam, g, tax);
+      i++;
+      continue;
+    }
+    if (FAMILIAS.some(f => f.ids.includes(prods[i].id))) { i++; continue; }   // ya va dentro de su familia
+    if (prods[i].accesorio) {
+      // Accesorios: una sola fila que se desliza (ya se ofrecen como extras dentro de cada réplica).
+      const g = [];
+      while (i < prods.length && prods[i].accesorio) g.push(prods[i++]);
+      html += `<div class="fila fila-acc"><p class="fila-head"><span class="fila-hint" aria-hidden="true">${C.esc(C.t('fila.desliza'))}</span></p>
+        <div class="fila-track">${g.map(p => card(p, tax)).join('')}</div></div>`;
+      continue;
+    }
+    html += card(prods[i++], tax);
   }
   return html;
 }
+
+/* ---------- Familias con versiones ----------
+ * Una portada con todas las ediciones juntas (img/familia-<id>.webp, mosaico de `cols` columnas en el orden de `ids`).
+ * Cada réplica de la portada es un botón: al tocarla se abre su ficha debajo. */
+const FAMILIAS = [
+  { id: 'heavy-bolt', nombre: 'Heavy Bolt', cols: 2,
+    ids: ['heavy-bolt', 'heavy-bolt-wolf', 'heavy-bolt-ultrasea', 'heavy-bolt-emberdrakes', 'heavy-bolt-blackcrusaders', 'heavy-bolt-sanguine'] },
+  { id: 'founders-bolt', nombre: 'Founders Bolt', cols: 1,
+    ids: ['founders-bolt', 'founders-bolt-wolf', 'founders-bolt-blackcrusaders'] }
+];
+const TXT_FAM = {
+  es: { n: '{n} ediciones', desde: 'desde {precio}', toca: 'Elige una edición para ver su ficha', orig: 'Original' },
+  en: { n: '{n} editions', desde: 'from {precio}', toca: 'Pick an edition to see its details', orig: 'Original' },
+  pt: { n: '{n} edições', desde: 'a partir de {precio}', toca: 'Escolha uma edição para ver os detalhes', orig: 'Original' },
+  de: { n: '{n} Editionen', desde: 'ab {precio}', toca: 'Wähle eine Edition, um ihre Details zu sehen', orig: 'Original' },
+  fr: { n: '{n} éditions', desde: 'à partir de {precio}', toca: 'Choisissez une édition pour voir sa fiche', orig: 'Original' },
+  it: { n: '{n} edizioni', desde: 'da {precio}', toca: "Scegli un'edizione per vedere la scheda", orig: 'Originale' }
+};
+const tf = (k, v = {}) => {
+  const d = TXT_FAM[C.locale().slice(0, 2)] || TXT_FAM.en;
+  return d[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
+};
+const famSel = {};   // familia → versión abierta (se conserva entre repintados)
+const nombreCorto = (fam, p) => p.nombre.replace(fam.nombre, '').replace(/version/i, '').trim() || tf('orig');
+
+function familia(fam, g, tax) {
+  const min = Math.min(...g.map(p => p.pvp));
+  const sel = famSel[fam.id];
+  return `
+    <section class="familia" id="fam-${fam.id}" aria-labelledby="fam-t-${fam.id}" style="--cols:${fam.cols}">
+      <div class="fam-cab">
+        <h4 id="fam-t-${fam.id}">${C.esc(fam.nombre)}</h4>
+        <p>${C.esc(tf('n', { n: g.length }))} · ${C.esc(tf('desde', { precio: C.money(min) }))}</p>
+      </div>
+      <div class="fam-portada">
+        <img src="img/familia-${fam.id}.webp" alt="" loading="lazy" decoding="async">
+        <div class="fam-celdas">${g.map(p => `
+          <button type="button" class="fam-celda" data-fam="${fam.id}" data-ver="${p.id}" aria-pressed="${sel === p.id}" aria-controls="p-${p.id}">
+            <span class="fam-et"><b>${C.esc(nombreCorto(fam, p))}</b> ${C.esc(C.money(p.pvp))}</span>
+          </button>`).join('')}</div>
+      </div>
+      <p class="fam-toca"${sel ? ' hidden' : ''}>${C.esc(tf('toca'))}</p>
+      <div class="fam-ficha">${g.map(p => card(p, tax)).join('')}</div>
+    </section>`;
+}
+
+/** Abre la ficha de una versión dentro de su familia. `ir`: desplazar hasta ella. */
+function abrirVersion(pid, ir) {
+  const fam = FAMILIAS.find(f => f.ids.includes(pid));
+  if (!fam) return false;
+  famSel[fam.id] = pid;
+  const box = document.getElementById('fam-' + fam.id);
+  if (!box) return false;
+  box.querySelectorAll('.fam-celda').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ver === pid)));
+  box.querySelectorAll('.fam-ficha > .card').forEach(c => { c.hidden = c.id !== 'p-' + pid; });
+  box.querySelector('.fam-toca').hidden = true;
+  if (ir) {
+    const c = document.getElementById('p-' + pid);
+    c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  return true;
+}
+
+function familiasListas(box) {
+  FAMILIAS.forEach(fam => {
+    const f = document.getElementById('fam-' + fam.id);
+    if (!f) return;
+    f.querySelectorAll('.fam-ficha > .card').forEach(c => { c.hidden = c.id !== 'p-' + famSel[fam.id]; });
+  });
+  box.querySelectorAll('.fam-celda').forEach(b => b.addEventListener('click', () => {
+    C.ev('familia_version', { pid: b.dataset.ver });
+    abrirVersion(b.dataset.ver, true);
+  }));
+}
+
+/** Enlaces a #p-<id> (carrusel de la portada, forja cerrada): si es una versión de una familia, se abre su ficha. */
+function versionDelHash() {
+  const m = /^#p-([a-z0-9-]+)$/.exec(location.hash);
+  if (m) abrirVersion(m[1], true);
+}
+window.addEventListener('hashchange', versionDelHash);
 
 function card(p, tax) {
   const includes = p.incluye.map(k => `<li>${C.esc(C.t(k))}</li>`).join('');
@@ -332,8 +423,8 @@ function card(p, tax) {
         <div class="slides" tabindex="-1">
           <img data-ph src="img/${p.id}-1.webp" alt="${C.esc(p.nombre)}" loading="lazy" decoding="async" width="1200" height="675">
           ${(p.fotos_extra || []).map(f => `<img src="img/${C.esc(f)}" alt="${C.esc(p.nombre)}" loading="lazy" decoding="async" width="1200" height="675">`).join('')}
-          <a class="slide-ficha" href="img/${p.id}-2.webp?v=170" target="_blank" rel="noopener" aria-label="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}">
-            <img data-ficha src="img/${p.id}-2.webp?v=170" alt="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}" loading="lazy" decoding="async" width="1600" height="900">
+          <a class="slide-ficha" href="img/${p.id}-2.webp?v=171" target="_blank" rel="noopener" aria-label="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}">
+            <img data-ficha src="img/${p.id}-2.webp?v=171" alt="${C.esc(C.t('cat.ficha') + ': ' + p.nombre)}" loading="lazy" decoding="async" width="1600" height="900">
           </a>
         </div>
         <button class="slide-btn prev" type="button" data-dir="-1" aria-label="${C.esc(C.t('cat.foto_ant'))}" hidden>‹</button>
