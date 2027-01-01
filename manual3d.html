@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manual de montaje 3D · Soy Resinator</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/img/logo/apple-touch-icon.png">
+<meta name="theme-color" content="#161E21">
+<link rel="stylesheet" href="css/fonts.css?v=20261129">
+<link rel="stylesheet" href="css/manual3d.css?v=20270124">
+<script type="module" src="js/manual3d.js?v=20270124"></script>
+</head>
+<body>
+<header class="cab">
+  <h1 id="titulo"></h1>
+  <select id="idioma" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option></select>
+</header>
+
+<main>
+  <section class="escena" id="escena">
+    <canvas id="lienzo" tabindex="0"></canvas>
+    <div class="gesto" id="gesto"><p><span id="g-gira"></span><span id="g-acerca"></span></p><p id="g-nota"></p></div>
+    <p class="nombre" id="nombre" hidden></p>
+    <p class="carga" id="carga" role="status"></p>
+    <div class="vista">
+      <button type="button" id="dentro" aria-pressed="false"></button>
+      <button type="button" id="centrar"></button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="mando">
+      <button type="button" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l13-7.5z"/><path class="i-pausa" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
+      <input type="range" id="tiempo" min="0" max="1000" value="0">
+    </div>
+    <article id="texto" aria-live="polite">
+      <p class="fase" id="fase"></p>
+      <h2 id="p-titulo"></h2>
+      <p id="p-texto"></p>
+      <div id="avisos"></div>
+      <h3 id="t-piezas"></h3>
+      <ul id="piezas"></ul>
+      <p class="enlaces" id="enlaces" hidden><a id="e-fotos"></a><a id="e-version" hidden></a><a id="e-pedido"></a></p>
+    </article>
+    <nav class="pie">
+      <ol class="marcas" id="marcas"></ol>
+      <button type="button" id="ant"></button>
+      <button type="button" id="sig" class="principal"></button>
+    </nav>
+  </section>
+</main>
+</body>
+</html>
