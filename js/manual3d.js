@@ -92,7 +92,7 @@ enlaces();
 /* ---------- Escena ---------- */
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas: $('lienzo'), antialias: true, alpha: true, powerPreference: 'low-power' }); }
-catch (e) { $('carga').textContent = UI[L].error; throw e; }
+catch (e) { $('carga').textContent = UI[L].error; document.body.classList.add('fallo'); throw e; }
 renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 const escena = new T.Scene(), cam = new T.PerspectiveCamera(28, 1, 5, 9000);
