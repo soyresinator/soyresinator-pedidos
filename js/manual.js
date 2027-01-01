@@ -27,6 +27,8 @@ async function main() {
   if (Number(e) * 1000 < Date.now()) { estado('manual.caducado', id); return; }
   if (!cfg.api_url) { estado('manual.error', id); return; }
 
+  $('m-3d').href = 'manual3d.html' + location.search;
+
   let res = null;
   try {
     const ctl = new AbortController();
