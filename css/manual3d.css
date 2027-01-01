@@ -1,0 +1,89 @@
+/* Manual 3D · estética de La forja (acero azulado y brasa). Móvil primero. */
+:root{--bg:#1C2529;--bg2:#161E21;--linea:#46565C;--texto:#EAEEEC;--suave:#AEBBBD;--acero:#CBD5D4;--brasa:#FF6A2B;--brasa-hi:#F4A06A;--cta:#FFDE59;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--bg2);color:var(--texto);font:400 1rem/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3,button,.fase,.nombre{font-family:"Saira Condensed","Arial Narrow",sans-serif}
+button,select{font-size:1rem;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+
+.cab{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem 1rem;padding-top:max(.35rem,env(safe-area-inset-top))}
+.cab h1{font-size:1.05rem;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab select{min-height:44px;color:var(--suave)}
+.cab option{background:var(--bg2)}
+
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.escena{position:relative;flex:1 1 52%;min-height:0;background:radial-gradient(ellipse 75% 65% at 50% 48%,#3d4c52 0,#263136 55%,var(--bg2) 100%)}
+.escena canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.escena canvas:active{cursor:grabbing}
+.nombre{position:absolute;top:.25rem;left:0;right:0;margin:0;text-align:center;font-size:1.25rem;font-weight:600;color:var(--cta);text-shadow:0 1px 6px #000;pointer-events:none}
+.gesto{position:absolute;top:0;left:0;right:0;padding:.25rem .75rem .9rem;background:linear-gradient(#161E21d9 35%,#161E2100);text-align:center;line-height:1.35;color:var(--acero);text-shadow:0 1px 5px #000,0 0 2px #000;pointer-events:none}
+.gesto p{margin:0}
+.gesto span{font:600 1.15rem/1.35 "Saira Condensed","Arial Narrow",sans-serif;color:var(--cta);margin:0 .6rem;white-space:nowrap}
+.gesto span.hecho{color:var(--acero)}
+#g-nota{font-size:.9rem;text-wrap:balance}
+.gesto.sabido span{font-size:1rem;font-weight:500}
+.gesto.sabido #g-nota{display:none}
+.nombre:not([hidden]){z-index:1}
+.gesto:has(+ .nombre:not([hidden])){visibility:hidden}
+.carga{position:absolute;inset:auto 0 45%;margin:0;text-align:center;color:var(--suave);pointer-events:none}
+.vista{position:absolute;right:.25rem;bottom:.1rem;left:.25rem;display:flex;justify-content:space-between;pointer-events:none}
+.vista button{pointer-events:auto;min-height:44px;padding:0 .75rem;color:var(--acero);text-shadow:0 1px 4px #000;font-weight:500}
+.vista [aria-pressed=true]{color:var(--cta)}
+
+.panel{flex:1 1 48%;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.mando{display:flex;align-items:center;gap:.5rem;padding:0 1rem 0 .4rem}
+.mando button{width:48px;height:48px;flex:none;display:grid;place-items:center}
+.mando svg{width:26px;height:26px;fill:var(--cta)}
+.i-pausa,.andando .i-play{display:none}.andando .i-pausa{display:inline}
+input[type=range]{--v:0%;flex:1;min-width:0;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--brasa) var(--v),var(--linea) var(--v))}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--brasa) var(--v),var(--linea) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--texto);border:0}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--texto);border:0}
+
+article{flex:1;min-height:0;overflow-y:auto;padding:0 1rem 1rem;overscroll-behavior:contain}
+.fase{margin:0;color:var(--brasa-hi);font-weight:500}
+h2{font-size:1.6rem;line-height:1.15;font-weight:700;margin:0 0 .4rem;text-wrap:balance}
+article p{margin:0 0 .75rem;max-width:62ch}
+#avisos p{color:var(--suave)}
+#avisos b{color:var(--acero)}
+#avisos .ojo,#avisos .ojo b{color:#FFB59E}
+h3{font-size:1.1rem;margin:.75rem 0 0;font-weight:600;color:var(--acero)}
+#piezas{list-style:none;margin:0;padding:0}
+#piezas button{display:flex;align-items:center;gap:.65rem;width:100%;min-height:44px;padding:0;text-align:left;font-family:inherit}
+#piezas i{width:14px;height:14px;flex:none;border-radius:50%;box-shadow:0 0 0 1px #ffffff38}
+#piezas button[aria-pressed=true]{color:var(--cta)}
+#piezas .opcion{font:600 1.15rem "Saira Condensed","Arial Narrow",sans-serif;color:var(--cta)}
+#piezas .opcion::after{content:"›";margin-left:auto;padding-right:.5rem}
+#piezas .nota{color:var(--suave);margin-top:.5rem}
+#piezas .opcion.hecha::after{content:"✓"}
+
+.enlaces{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-top:1rem!important}
+.enlaces a{display:inline-flex;align-items:center;min-height:44px;color:var(--acero)}
+a.opcion{display:flex;align-items:center;min-height:48px;text-decoration:none}
+.eligiendo .escena,.eligiendo .mando,.eligiendo .pie,.fallo .mando,.fallo .pie,.fallo .vista,.fallo .gesto{display:none}
+.eligiendo .panel{flex:1;width:100%;max-width:40rem;margin:0 auto;padding-top:1.5rem;background:none}
+.fallo .carga{padding:0 1.5rem;color:var(--texto)}
+
+.pie{display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem;padding:0 1rem;padding-bottom:max(.6rem,env(safe-area-inset-bottom));background:var(--bg)}
+.marcas{grid-column:1/-1;display:flex;gap:2px;list-style:none;margin:0;padding:0}
+.marcas li{flex:1}
+.marcas li.corte{margin-left:7px}
+.marcas button{width:100%;height:26px;padding:0;display:flex;align-items:center}
+.marcas button::before{content:"";width:100%;height:4px;background:var(--linea)}
+.marcas .hecho::before{background:var(--brasa)}
+.marcas [aria-current]::before{height:12px;background:var(--cta)}
+.pie>button{min-height:48px;padding:0 1.1rem;font-size:1.15rem;font-weight:600;color:var(--acero)}
+.pie>button:disabled{opacity:.35;cursor:default}
+.pie .principal{background:var(--cta);color:#0B0800}
+
+@media (min-width:56rem),(orientation:landscape) and (max-height:32rem){
+  main{flex-direction:row}
+  .escena{flex:1 1 auto}
+  .panel{flex:0 0 min(26rem,44vw)}
+  article{padding:.25rem 1.5rem 1rem}
+  .pie{padding-inline:1.5rem}
+}
+@media (max-height:32rem){h2{font-size:1.3rem}}
