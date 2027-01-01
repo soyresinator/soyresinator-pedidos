@@ -265,10 +265,11 @@ function pintar(r) {
     if (mans.length) {
       // Cada manual en su fila: nombre de la réplica a la izquierda y su botón al lado, para que no se confundan.
       fila(mans.length > 1 ? 'seg.manuales' : 'seg.manual', '<ul class="manual-lista">' + mans.map(x => {
-        const href = `manual.html?id=${encodeURIComponent(r.id)}&m=${encodeURIComponent(x.m)}&e=${x.e}&k=${x.k}`;
+        const q = `?id=${encodeURIComponent(r.id)}&m=${encodeURIComponent(x.m)}&e=${x.e}&k=${x.k}`;
+        const boton = (pagina, clase, txt) => `<a class="btn ${clase} btn-sm" href="${C.esc(pagina + q)}" target="_blank" rel="noopener" aria-label="${C.esc(C.t(txt) + ' · ' + nombre)}">${C.esc(C.t(txt))}</a>`;
         const nombre = C.hasKey('manual.nombre.' + x.m) ? C.t('manual.nombre.' + x.m) : x.m;
         return `<li><span class="manual-nombre">${C.esc(nombre)}</span>
-          <a class="btn btn-ghost btn-sm" href="${C.esc(href)}" target="_blank" rel="noopener" aria-label="${C.esc(C.t('manual.ver') + ' · ' + nombre)}">${C.esc(C.t('manual.ver'))}</a></li>`;
+          <span class="manual-botones">${boton('manual3d.html', 'btn-primary', 'manual.ver3d')}${boton('manual.html', 'btn-ghost', 'manual.fotos')}</span></li>`;
       }).join('') + `</ul><p class="help">${C.esc(C.t('manual.enlace_ayuda'))}</p>`);
     }
   }
