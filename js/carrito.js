@@ -3,7 +3,7 @@
 import * as C from './core.js?v=20261129';
 import { totales, plazoDias, extrasDe, conEnvio, transitoTexto } from './calc.js?v=20270111';
 import { pintarColor } from './vista-color.js?v=20261223';
-import { abrirEditor, editable, fotoDe } from './editor.js?v=20270115';
+import { abrirEditor, editable, fotoDe } from './editor.js?v=20270206';
 
 const $ = id => document.getElementById(id);
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -126,7 +126,7 @@ function verPaso() {
   $('items').hidden = paso === 2;
   $('paso-1').hidden = paso === 2 || !hay;
   $('ped-form').hidden = paso === 1 || !hay;
-  $('barra-total').hidden = paso === 2 || !hay;
+  $('barra-total').hidden = true;   // el botón va dentro del resumen, al final: sin barra flotante
   document.body.classList.toggle('con-barra', !$('barra-total').hidden && !$('pedido').hidden);
   $('btn-volver-1').hidden = paso === 1;
   $('btn-coleccion').hidden = paso === 2;
@@ -172,19 +172,26 @@ function renderBarra() {
   $('barra-precio').innerHTML = `<strong>${C.esc(C.money(tot.total))}</strong>${otra ? ` <span>${C.esc(otra)}</span>` : ''}<small>${C.esc(envio)}</small>`;
 }
 
-/** Una reseña real, corta y del mismo producto si la hay, junto al total. */
+/** Bajo el botón de compra: por qué es seguro comprar aquí y cómo contactar. */
+const ICO_SEG = {
+  pago: '<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  trato: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  sigue: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+  taller: '<path d="M4 20V10l5 3V10l5 3V6l6 2v12z"/><path d="M8 17h2M13 17h2"/>'
+};
 function renderConfianza() {
   const box = $('confianza');
-  const r = S.resenas;
-  if (!r || !r.total || !r.total.n) { box.innerHTML = ''; return; }
-  const pids = C.loadCart().items.map(i => i.pid);
-  const corta = x => x.texto && x.texto.length <= 230 && !/warhammer|40k/i.test(x.texto);
-  const puntos = x => (x.idioma === C.getLang() ? 2 : 0) + (x.pids.some(p => pids.includes(p)) ? 1 : 0);
-  const orden = r.resenas.filter(corta).sort((a, b) => puntos(b) - puntos(a));
-  const x = orden[0];
-  const media = String(r.total.media).replace('.', C.locale().startsWith('en') ? '.' : ',');
-  box.innerHTML = `<p class="conf-nota"><span class="stars-ro" aria-hidden="true">★</span> ${C.esc(C.t('rev.media_total', { media, n: r.total.n }))}</p>` +
-    (x ? `<blockquote>${C.esc(x.texto)}<footer>${C.esc(x.nombre)}${x.pais ? ' · ' + C.esc(x.pais) : ''}</footer></blockquote>` : '');
+  const cfg = S.cfg, ig = '@' + cfg.instagram;
+  const fila = (k, cuerpo) => `<li><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO_SEG[k]}</svg>
+      <div><strong>${C.esc(C.t('seg2.' + k + '_t'))}</strong><p>${cuerpo}</p></div></li>`;
+  const trato = C.esc(C.t('seg2.trato', { email: '§e', ig: '§i' }))
+    .replace('§e', `<a href="mailto:${C.esc(cfg.email)}">${C.esc(cfg.email)}</a>`)
+    .replace('§i', `<a href="https://www.instagram.com/${C.esc(cfg.instagram)}/" target="_blank" rel="noopener">${C.esc(ig)}</a>`);
+  box.innerHTML = `<h3 class="conf-t">${C.esc(C.t('seg2.t'))}</h3><ul class="conf-lista">
+    ${stripeWeb() ? fila('pago', C.esc(C.t('seg2.pago'))) : ''}
+    ${fila('trato', trato)}
+    ${fila('sigue', C.esc(C.t('seg2.sigue')))}
+    ${fila('taller', C.esc(C.t('seg2.taller')))}</ul>`;
 }
 
 /** Foto de cada unidad teñida con los colores elegidos (solo si alguno no es el de serie). */
@@ -367,10 +374,22 @@ function renderItems() {
   }
   verPaso();
   const pais = paisDe(cart.pais);
-  box.innerHTML = cart.items.map((it, i) => itemCard(it, i, pais)).join('');
+  box.innerHTML = grupos(cart.items).map((g, i) => itemCard(g[0], i, pais, g)).join('');
   pintarFotos();
   if (abrirUid && !$('pedido').hidden) { const u = abrirUid; abrirUid = null; editar(u); }
 }
+
+/** Unidades idénticas (misma réplica, colores, accesorios y nota) se enseñan en una sola línea con su contador. */
+function grupos(items) {
+  const m = new Map();
+  items.forEach(it => {
+    const k = JSON.stringify([it.pid, it.colores || {}, it.extras || {}, it.extras_op || {}, it.nota || '', it.variante || '', !!it.montaje]);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(it);
+  });
+  return [...m.values()];
+}
+const ICO_PAPELERA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 
 /** Editor en 3D de una unidad que ya está en el pedido. */
 function editar(uid) {
@@ -379,25 +398,23 @@ function editar(uid) {
 }
 
 /** Lo elegido en una réplica, para leer de un vistazo: colores, accesorios (cada uno con su «Quitar») y el botón del editor. */
-function eleccionHtml(it, prod) {
+function eleccionHtml(it, prod, uids) {
   if (!editable(prod)) return prod.variantes ? '' : `<p class="colors-line">${C.esc(C.t('cat.colores_serie'))}</p>`;
   const cols = prod.partes.map(p => {
     const c = colorElegido(p, it);
-    return `<li><i style="background:${C.esc(c.hex)}" aria-hidden="true"></i><span>${C.esc(C.t(p.etiqueta))}: <strong>${C.esc(C.colorName(c))}</strong></span></li>`;
+    return `<li><i style="background:${C.esc(c.hex)}" aria-hidden="true"></i><span>${C.esc(C.colorName(c))}</span></li>`;
   }).join('') || `<li><span>${C.esc(C.t('cat.colores_serie'))}</span></li>`;
   const exs = extrasDe(it, prod, S.cat);
-  const acc = !(prod.extras || []).length ? '' : exs.length ? `<ul class="el-acc" aria-label="${C.esc(C.t('ed.accesorios'))}">${exs.map(e => {
+  const acc = exs.length ? `<ul class="el-acc" aria-label="${C.esc(C.t('ed.accesorios'))}">${exs.map(e => {
     const nombre = C.t(S.cat.extras_def[e.tipo].etiqueta);
-    return `<li><span>+ ${C.esc(nombre)}${e.cantidad > 1 ? ' × ' + e.cantidad : ''}</span><b>${C.esc(C.money(e.importe))}</b><button type="button" data-act="sin-extra" data-uid="${it.uid}" data-tipo="${e.tipo}" aria-label="${C.esc(C.t('ped.quitar') + ': ' + nombre)}">${C.esc(C.t('ped.quitar'))}</button></li>`;
-  }).join('')}</ul>` : `<p class="el-sin">${C.esc(C.t('ed.sin_acc'))}</p>`;
-  const k = !(prod.extras || []).length ? 'ed.editar_col' : prod.partes.length ? 'ed.editar' : 'ed.abrir_fijo';
-  return `<div class="eleccion"><ul class="el-col">${cols}</ul>${acc}
-      <button type="button" class="btn btn-block btn-editar" data-act="editar" data-uid="${it.uid}">${C.esc(C.t(k))}</button></div>`;
+    return `<li><span>+ ${C.esc(nombre)}${e.cantidad > 1 ? ' × ' + e.cantidad : ''}</span><b>${C.esc(C.money(e.importe))}</b><button type="button" data-act="sin-extra" data-uid="${it.uid}" data-uids="${uids}" data-tipo="${e.tipo}" aria-label="${C.esc(C.t('ped.quitar') + ': ' + nombre)}">×</button></li>`;
+  }).join('')}</ul>` : '';
+  return `<ul class="el-col">${cols}</ul>${acc}`;
 }
 
-function itemCard(it, i, pais) {
+function itemCard(it, i, pais, g) {
   const prod = prodDe(it.pid);
-  const n = i + 1;
+  const n = i + 1, cuantas = g.length, uids = g.map(x => x.uid).join(',');
   const max = S.cfg.nota_max;
 
   // Versión (Display Stand): botones como los de los colores.
@@ -407,7 +424,7 @@ function itemCard(it, i, pais) {
         <legend>${C.esc(C.t(prod.variantes.etiqueta))}</legend>
         <div class="pills">${prod.variantes.opciones.map(o => `
           <label class="pill">
-            <input type="radio" class="variante" name="v-${it.uid}" value="${C.esc(o.id)}" data-uid="${it.uid}" ${o.id === vSel.id ? 'checked' : ''}>
+            <input type="radio" class="variante" name="v-${it.uid}" value="${C.esc(o.id)}" data-uid="${it.uid}" data-uids="${uids}" ${o.id === vSel.id ? 'checked' : ''}>
             <span>${C.esc(C.t(o.etiqueta))}</span>
           </label>`).join('')}
         </div>
@@ -415,37 +432,46 @@ function itemCard(it, i, pais) {
 
   const montaje = pais && pais.montaje ? `
       <label class="check">
-        <input type="checkbox" class="montaje" data-uid="${it.uid}" ${it.montaje ? 'checked' : ''} aria-describedby="mh-${it.uid}">
+        <input type="checkbox" class="montaje" data-uid="${it.uid}" data-uids="${uids}" ${it.montaje ? 'checked' : ''} aria-describedby="mh-${it.uid}">
         <span>${C.esc(C.t('ped.montaje', { precio: C.money(S.cat.montaje_pvp) }))}</span>
       </label>
       <p class="help" id="mh-${it.uid}">${C.esc(C.t('ped.montaje_ayuda'))}</p>` : '';
 
+  const pag = !prod.accesorio && !prod.oculto;   // los accesorios no tienen página propia
+  const kEd = !(prod.extras || []).length ? 'ed.editar_col' : prod.partes.length ? 'ed.editar' : 'ed.abrir_fijo';
   return `
-    <article class="unit" data-uid="${it.uid}">
-      <div class="unit-head">
-        <div class="unit-foto" id="foto-${it.uid}">
+    <article class="unit unit-c" data-uid="${it.uid}">
+      <div class="unit-fila">
+        <${pag ? `a href="${prod.id}.html" aria-label="${C.esc(prod.nombre)}"` : 'div'} class="unit-foto" id="foto-${it.uid}">
           <img class="unit-thumb" src="img/${C.esc(prod.id)}-1.webp" alt="" width="160" height="90" decoding="async" onerror="this.remove()">
-          ${fotoDe(it) ? `<img class="unit-3d" src="${fotoDe(it)}" alt="${C.esc(prod.nombre)}"><p class="vista-nota">${C.esc(C.t('forja.render3d'))}</p>` : `<canvas hidden aria-hidden="true"></canvas>
+          ${fotoDe(it) ? `<img class="unit-3d" src="${fotoDe(it)}" alt="${C.esc(prod.nombre)}">` : `<canvas hidden aria-hidden="true"></canvas>
           <p class="vista-nota" hidden></p>`}
+        </${pag ? 'a' : 'div'}>
+        <div class="unit-dat">
+          <h3 class="unit-title" id="u-${it.uid}" tabindex="-1">${pag ? `<a href="${prod.id}.html">${C.esc(prod.nombre)}</a>` : C.esc(prod.nombre)}</h3>
+          <p class="unit-precio"><span class="price">${C.esc(C.money(prod.pvp))}</span></p>
+          ${eleccionHtml(it, prod, uids)}
         </div>
-        <h3 class="unit-title" id="u-${it.uid}" tabindex="-1">${n}. ${C.esc(prod.nombre)}</h3>
-        <span class="price">${C.esc(C.money(prod.pvp))}</span>
+      </div>
+      <div class="unit-acc">
+        ${editable(prod) ? `<button type="button" class="unit-editar" data-act="editar" data-uid="${it.uid}">${C.esc(C.t(kEd))}</button>` : '<span></span>'}
+        <span class="ed-paso unit-paso" role="group" aria-label="${C.esc(prod.nombre)}">
+          <button type="button" data-act="del" data-uid="${g[cuantas - 1].uid}" ${cuantas < 2 ? 'disabled' : ''} aria-label="${C.esc(C.t('extra.menos', { nombre: prod.nombre }))}">−</button>
+          <output>${cuantas}</output>
+          <button type="button" data-act="dup" data-uid="${it.uid}" aria-label="${C.esc(C.t('extra.mas', { nombre: prod.nombre }))}">+</button>
+        </span>
+        <button type="button" class="unit-papelera" data-act="del-todas" data-uid="${it.uid}" data-uids="${uids}" aria-label="${C.esc(C.t('ped.quitar_aria', { n, nombre: prod.nombre }))}">${ICO_PAPELERA}</button>
       </div>
       ${variantes}
-      ${eleccionHtml(it, prod)}
       <details class="notas-mas" ${it.nota || notaOblig(it, prod) ? 'open' : ''}>
         <summary>${C.esc(C.t('ped.notas_abrir'))}</summary>
       <div class="field">
         <label for="n-${it.uid}">${C.esc(C.t('ped.notas'))}</label>
-        <textarea id="n-${it.uid}" class="nota" data-uid="${it.uid}" rows="2" maxlength="${max}" aria-describedby="nc-${it.uid}"${notaOblig(it, prod) ? ' aria-required="true" data-oblig="1"' : ''}>${C.esc(it.nota)}</textarea>
+        <textarea id="n-${it.uid}" class="nota" data-uid="${it.uid}" data-uids="${uids}" rows="2" maxlength="${max}" aria-describedby="nc-${it.uid}"${notaOblig(it, prod) ? ' aria-required="true" data-oblig="1"' : ''}>${C.esc(it.nota)}</textarea>
         <p class="help" id="nc-${it.uid}">${C.esc(C.t(notaOblig(it, prod) ? 'ped.caracteres_oblig' : 'ped.caracteres', { n: max - it.nota.length }))}</p>
       </div>
       </details>
       ${montaje}
-      <div class="btn-row">
-        <button type="button" class="btn btn-ghost btn-sm" data-act="dup" data-uid="${it.uid}" aria-label="${C.esc(C.t('ped.duplicar_aria', { n, nombre: prod.nombre }))}">${C.esc(C.t('ped.duplicar'))}</button>
-        <button type="button" class="btn btn-ghost btn-sm btn-danger" data-act="del" data-uid="${it.uid}" aria-label="${C.esc(C.t('ped.quitar_aria', { n, nombre: prod.nombre }))}">${C.esc(C.t('ped.quitar'))}</button>
-      </div>
     </article>`;
 }
 
@@ -455,9 +481,11 @@ function flushNotas() {
   const cart = C.loadCart();
   let cambiado = false;
   document.querySelectorAll('#items textarea.nota').forEach(ta => {
-    const it = cart.items.find(i => i.uid === ta.dataset.uid);
     const v = ta.value.slice(0, S.cfg.nota_max);
-    if (it && it.nota !== v) { it.nota = v; cambiado = true; }
+    (ta.dataset.uids || ta.dataset.uid).split(',').forEach(u => {
+      const it = cart.items.find(i => i.uid === u);
+      if (it && it.nota !== v) { it.nota = v; cambiado = true; }
+    });
   });
   if (cambiado) C.saveCart(cart);
 }
@@ -582,7 +610,7 @@ function textoCajas(tot, pais) {
   return C.t('res.envio_detalle', { servicio: tot.servicio || pais.servicio, cajas: partes.join(' + ') });
 }
 
-function resumenHtml(cart) {
+function resumenHtml(cart, sinPago) {
   const pais = paisDe(cart.pais);
   const tot = totales(cart.items, S.cat, pais, S.ship);
   const row = (a, b, det, cls = '') => `
@@ -625,7 +653,7 @@ function resumenHtml(cart) {
       </div>
       ${pais && C.otraMoneda(tot.total, pais.code) ? `<p class="sum-alt"><strong>${C.esc(C.otraMoneda(tot.total, pais.code))}</strong> · ${C.esc(C.notaMoneda(pais.code))}</p>` : ''}
       ${tax ? `<p class="tax">${C.esc(tax)}${pais && !pais.ue ? ' · ' + C.esc(C.t(pais.aranceles_origen ? 'precio.aduanas_origen' : 'precio.aduanas')) : ''}</p>` : ''}
-      <p class="sum-note">${C.esc(pago)}</p>
+      ${sinPago ? '' : `<p class="sum-note">${C.esc(pago)}</p>`}
       <p class="sum-note">${C.esc(plazoTexto(tot.horas))}</p>
       ${transito ? `<p class="sum-note">${C.esc(transito)}</p>` : ''}
     </div>`;
@@ -634,7 +662,7 @@ function resumenHtml(cart) {
 function renderResumen() {
   const html = resumenHtml(C.loadCart());
   $('resumen').innerHTML = html;
-  $('resumen-1').innerHTML = html;
+  $('resumen-1').innerHTML = resumenHtml(C.loadCart(), true);
   $('pago-metodo-1').textContent = C.t('pago.hoy_nada');
   etiquetaBoton();
   renderBarra();
@@ -682,13 +710,15 @@ function wire() {
     const cart = C.loadCart();
     const it = cart.items.find(i => i.uid === uid);
     if (!it) return;
+    const suyas = (el.dataset.uids || uid).split(',').map(u => cart.items.find(i => i.uid === u)).filter(Boolean);
     if (el.classList.contains('variante')) {
-      it.variante = el.value;
+      suyas.forEach(x => { x.variante = el.value; });
       C.saveCart(cart);
       renderResumen();
     } else if (el.classList.contains('montaje')) {
       const pais = paisDe(cart.pais);
       it.montaje = el.checked && !!(pais && pais.montaje);
+      suyas.forEach(x => { x.montaje = it.montaje; });
       el.checked = it.montaje;
       C.saveCart(cart);
       renderResumen();
@@ -715,7 +745,10 @@ function wire() {
     if (b.dataset.act === 'editar') { editar(b.dataset.uid); return; }
     if (b.dataset.act === 'sin-extra') {
       const it = cart.items[idx], tipo = b.dataset.tipo;
-      delete it.extras[tipo]; if (it.extras_op) delete it.extras_op[tipo];
+      (b.dataset.uids || it.uid).split(',').forEach(u => {
+        const x = cart.items.find(i => i.uid === u);
+        if (x) { delete x.extras[tipo]; if (x.extras_op) delete x.extras_op[tipo]; }
+      });
       C.saveCart(cart);
       C.ev('extra', { pid: it.pid, tipo, n: 0 });
       renderItems(); renderResumen();
@@ -723,6 +756,15 @@ function wire() {
       return;
     }
     const nombre = prodDe(cart.items[idx].pid).nombre;
+    if (b.dataset.act === 'del-todas') {   // la papelera quita la línea entera
+      const fuera = b.dataset.uids.split(',');
+      C.ev('quitar', { pid: cart.items[idx].pid, n: fuera.length });
+      cart.items = cart.items.filter(i => !fuera.includes(i.uid));
+      C.saveCart(cart); C.toast(C.t('ped.quitado', { nombre }));
+      renderItems(); renderResumen();
+      $('pedido-titulo').focus({ preventScroll: true });
+      return;
+    }
     C.ev(b.dataset.act === 'dup' ? 'duplicar' : 'quitar', { pid: cart.items[idx].pid });
     let focusId = null;
     if (b.dataset.act === 'dup') {

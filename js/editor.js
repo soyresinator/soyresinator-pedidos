@@ -29,7 +29,7 @@ const escena = () => d.querySelector('.ed-escena');
  * Abre el editor. Réplica nueva: { S, pid, colores }. Unidad que ya está en el pedido: { S, pid, uid }.
  * `hecho(uid)` se llama al confirmar, con el pedido ya guardado y la ventana cerrada.
  */
-export async function abrirEditor({ S, pid, colores, uid, hecho }) {
+export async function abrirEditor({ S, pid, colores, uid, hecho, extras, vista }) {
   if (E) return;
   const prod = S.cat.productos.find(p => p.id === pid);
   if (!editable(prod)) return;
@@ -37,7 +37,8 @@ export async function abrirEditor({ S, pid, colores, uid, hecho }) {
   const it = guardada ? JSON.parse(JSON.stringify(guardada)) : C.newItem(prod);
   if (!guardada) Object.assign(it.colores, coloresVistos[pid] || {}, colores || {});
   it.extras = it.extras || {}; it.extras_op = it.extras_op || {};
-  E = { S, prod, it, uid: guardada ? uid : null, vista: prod.partes.length ? 'colores' : 'accesorios', parte: 0, revisa: false, hecho, origen: document.activeElement };
+  if (extras) Object.assign(it.extras, extras);   // accesorios elegidos antes de abrir (página de la réplica)
+  E = { S, prod, it, uid: guardada ? uid : null, vista: vista || (prod.partes.length ? 'colores' : 'accesorios'), parte: 0, revisa: false, hecho, origen: document.activeElement };
   E.antes = huella();
   crear();
   d.showModal();

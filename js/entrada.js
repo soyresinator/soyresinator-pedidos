@@ -60,7 +60,7 @@ function panelReplica(caja, S, forja, pedir) {
     placa.innerHTML = `
       <div class="pl-cab">
         <button type="button" class="pl-ir" data-ir="-1" aria-label="${C.esc(C.t('cat.foto_ant'))}">‹</button>
-        <div class="pl-nom" aria-live="polite"><h2><a href="#p-${p.id}">${C.esc(p.nombre)}</a></h2>
+        <div class="pl-nom" aria-live="polite"><h2><a href="${p.id}.html">${C.esc(p.nombre)}</a></h2>
           <p><strong>${C.esc(C.money(p.pvp))}</strong>${alt ? ` <span>${C.esc(alt)}</span>` : ''}</p></div>
         <button type="button" class="pl-ir" data-ir="1" aria-label="${C.esc(C.t('cat.foto_sig'))}">›</button>
       </div>
@@ -72,7 +72,9 @@ function panelReplica(caja, S, forja, pedir) {
           `<button type="button" data-color="${C.esc(c.id)}" aria-pressed="${c === sel}" aria-label="${C.esc(C.colorName(c))}" title="${C.esc(C.colorName(c))}"><i style="background:${C.esc(forja.tono(c.id, c.hex))}"></i></button>`).join('')}</div>`
         : `<div class="pl-partes"><span>${C.esc(C.t('cat.colores_serie'))}</span></div>`}
       </div>
-      ${S.abiertos ? `<button type="button" class="btn pl-cta">${C.esc(C.t('hero.custom'))}</button>` : `<p class="closed-inline">${C.esc(C.t('cerrado.texto'))}</p>`}
+      <div class="pl-bot"><a class="btn pl-det" href="${p.id}.html" data-det="${p.id}">${C.esc(C.t('portada.detalles'))}</a>
+        ${S.abiertos ? `<button type="button" class="btn pl-cta"><svg class="ico-carro" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6l1.9-8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>${C.esc(C.t('cat.anadir'))}</button>` : ''}</div>
+      ${S.abiertos ? '' : `<p class="closed-inline">${C.esc(C.t('cerrado.texto'))}</p>`}
       <a class="pl-todas" href="#catalogo">${C.esc(C.t('forja.arsenal'))}</a>
       <p class="render-nota">${C.esc(C.t('forja.render3d'))}</p>`;
   }
@@ -88,6 +90,7 @@ function panelReplica(caja, S, forja, pedir) {
   }
   placa.addEventListener('click', e => {
     const b = e.target.closest('button'), p = lista[i];
+    if (e.target.closest('.pl-det')) C.ev('portada_detalles', { pid: p.id, pos: i + 1 });
     if (!b) return;
     if (b.dataset.ir) { const d = Number(b.dataset.ir); ir(d).then(() => 0); placa.querySelector(`[data-ir="${d}"]`).focus({ preventScroll: true }); }
     else if (b.dataset.parte) { parte = Number(b.dataset.parte); pintar(); placa.querySelector(`[data-parte="${parte}"]`).focus({ preventScroll: true }); }

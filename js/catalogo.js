@@ -1,9 +1,9 @@
 // Soy Resinator · catálogo (index.html). Arranca también la vista de pedido.
 import * as C from './core.js?v=20261129';
-import * as P from './carrito.js?v=20270121';
+import * as P from './carrito.js?v=20270213';
 import { plazoDias, totales, transitoTexto } from './calc.js?v=20270111';
-import { entrada } from './entrada.js?v=20270115';
-import { abrirEditor, editable, textoAbrir } from './editor.js?v=20270115';
+import { entrada } from './entrada.js?v=20270212';
+import { abrirEditor, editable, textoAbrir } from './editor.js?v=20270206';
 
 const state = {
   cfg: null, cat: null, ship: null, serie: [],
@@ -40,7 +40,7 @@ async function main() {
   render();
   P.initPedido(state);
   paintFloat();
-  entrada(state, personalizar);   // no se espera: la página sigue aunque el 3D tarde o falle
+  entrada(state, add);   // no se espera: la página sigue aunque el 3D tarde o falle
   versionDelHash();
 
   document.addEventListener('sr:lang', () => { fillCountries(); paintPriceNote(); render(); });
@@ -241,6 +241,53 @@ function paintFloat() {
 }
 
 /* ---------- Render ---------- */
+/* Menú de colecciones: fijo bajo la cabecera mientras se ve el catálogo. Marca la colección que se está viendo
+ * y avisa con una flecha de que hay más opciones a la derecha. */
+function pintarMenu(cols, nombreCol) {
+  let m = document.getElementById('col-menu');
+  if (!m) {
+    m = document.createElement('nav');
+    m.id = 'col-menu'; m.className = 'col-menu';
+    document.querySelector('.site-header').insertAdjacentElement('afterend', m);
+    m.addEventListener('click', e => {
+      const mas = e.target.closest('.col-menu-mas');
+      if (mas) { const f = m.querySelector('.col-menu-fila'); f.scrollBy({ left: f.clientWidth * .7, behavior: 'smooth' }); return; }
+      const a = e.target.closest('a[data-col]');
+      if (a) C.ev('ir_coleccion', { col: a.dataset.col });
+    });
+    addEventListener('scroll', marcarMenu, { passive: true });
+    document.addEventListener('sr:view', verMenu);
+    addEventListener('hashchange', verMenu);
+  }
+  m.setAttribute('aria-label', C.t('cat.ir_a'));
+  m.innerHTML = `<div class="col-menu-fila">${cols.map(col => `<a href="#col-${col.id}" data-col="${col.id}">${C.esc(nombreCol(col))}</a>`).join('')}
+    <a href="accesorios.html" data-col="accesorios">${C.esc(C.t('acc.titulo'))}</a></div>
+    <button type="button" class="col-menu-mas" tabindex="-1" aria-hidden="true"></button>`;
+  const fila = m.querySelector('.col-menu-fila');
+  const fin = () => m.classList.toggle('al-final', fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 8);
+  fila.addEventListener('scroll', fin, { passive: true }); fin();
+  verMenu();
+}
+function verMenu() {
+  const m = document.getElementById('col-menu');
+  if (m) { m.hidden = !document.getElementById('pedido').hidden; document.body.classList.toggle('con-menu', !m.hidden); }
+}
+function marcarMenu() {
+  const m = document.getElementById('col-menu');
+  if (!m || m.hidden) return;
+  const tope = m.getBoundingClientRect().bottom + 60;
+  let actual = null;
+  m.querySelectorAll('a[href^="#col-"]').forEach((a, i) => {   // la última colección cuyo título ya pasó bajo el menú; al principio, la primera
+    const h = document.getElementById(a.hash.slice(1));
+    if (h && (i === 0 || h.getBoundingClientRect().top <= tope)) actual = a;
+  });
+  m.querySelectorAll('a').forEach(a => { if (a === actual) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  const fila = m.querySelector('.col-menu-fila');
+  if (actual && m.dataset.actual !== actual.dataset.col) {   // la marcada, siempre a la vista dentro del menú
+    m.dataset.actual = actual.dataset.col;
+    fila.scrollTo({ left: Math.max(0, actual.offsetLeft - 16), behavior: 'smooth' });
+  }
+}
 function render() {
   const box = document.getElementById('colecciones');
   box.removeAttribute('aria-busy');
@@ -250,15 +297,15 @@ function render() {
   paintPriceNote();   // la nota de moneda depende del cambio, que llega con la config del servidor
   const cols = state.cat.colecciones.filter(col => state.cat.productos.some(p => p.coleccion === col.id));
   const nombreCol = col => col.etiqueta ? C.t(col.etiqueta) : col.nombre;
-  // Índice para saltar a cada colección (en móvil el catálogo es largo).
-  const nav = `<nav class="col-nav" aria-label="${C.esc(C.t('cat.ir_a'))}">${cols.map(col =>
-    `<a href="#col-${col.id}">${C.esc(nombreCol(col))}</a>`).join('')}</nav>`;
+  pintarMenu(cols.filter(col => col.id !== 'accesorios'), nombreCol);
+  const nav = '';
   box.innerHTML = nav + cols.map(col => {
     const prods = state.cat.productos.filter(p => p.coleccion === col.id);
+    if (col.id === 'accesorios') return '';   // fuera de la portada: van en su página (accesorios.html) y dentro de cada réplica
     return `
       <section class="collection" aria-labelledby="col-${col.id}">
         <h3 class="collection-title" id="col-${col.id}">${C.esc(nombreCol(col))}</h3>
-        <div class="grid">${filas(prods, tax)}</div>
+        <div class="grid tiles">${filas(prods, tax)}</div>
       </section>`;
   }).join('');
 
@@ -272,32 +319,32 @@ function render() {
   box.querySelectorAll('details.card-more').forEach(d => d.addEventListener('toggle', () => {
     if (d.open) C.ev('detalles', { pid: (d.closest('article.card') || { id: 'p-' }).id.slice(2) });
   }));
-  box.querySelectorAll('.col-nav a').forEach(a => a.addEventListener('click', () => C.ev('ir_coleccion', { col: a.hash.slice(5) })));
+  marcarMenu();
 }
 
 /** Productos seguidos con el mismo "fila" (p. ej. las ediciones del Heavy Bolt) van juntos:
  *  en móvil, en una fila que se desliza en horizontal; en pantallas anchas, en la rejilla normal. */
 function filas(prods, tax) {
-  let html = '', i = 0;
+  let html = '', i = 0, sueltas = 0;   // sueltas: cuadros seguidos desde la última cabecera de familia
   while (i < prods.length) {
     const fam = FAMILIAS.find(f => f.ids[0] === prods[i].id);
     if (fam) {
       const g = fam.ids.map(id => prods.find(p => p.id === id)).filter(Boolean);
       html += familia(fam, g, tax);
+      sueltas = g.length;
       i++;
       continue;
     }
     if (FAMILIAS.some(f => f.ids.includes(prods[i].id))) { i++; continue; }   // ya va dentro de su familia
-    if (prods[i].accesorio) {
-      // Accesorios: una sola fila que se desliza (ya se ofrecen como extras dentro de cada réplica).
-      const g = [];
-      while (i < prods.length && prods[i].accesorio) g.push(prods[i++]);
-      html += `<div class="fila fila-acc"><p class="fila-head"><span class="fila-hint" aria-hidden="true">${C.esc(C.t('fila.desliza'))}</span></p>
-        <div class="fila-track">${g.map(p => card(p, tax)).join('')}</div></div>`;
-      continue;
-    }
-    html += card(prods[i++], tax);
+    html += tile(prods[i++]);
+    sueltas++;
   }
+  // Si la última fila queda con un hueco, lo ocupa una casilla discreta hacia «Cómo trabajamos» (no es un producto).
+  if (sueltas % 2) html += `<a class="tile-como" href="how-we-work.html" data-como>
+      <span class="tile-como-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l5 3V10l5 3V6l6 2v12z"/><path d="M8 17h2M13 17h2"/></svg><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span>
+      <strong>${C.esc(C.t('como.titulo'))}</strong>
+      <span>${C.esc(C.t('como.pasos_titulo'))}</span>
+      <i aria-hidden="true">→</i></a>`;
   return html;
 }
 
@@ -311,39 +358,55 @@ const FAMILIAS = [
     ids: ['founders-bolt', 'founders-bolt-wolf', 'founders-bolt-blackcrusaders'] }
 ];
 const TXT_FAM = {
-  es: { n: '{n} ediciones', desde: 'desde {precio}', toca: 'Elige una edición para ver su ficha', orig: 'Original' },
-  en: { n: '{n} editions', desde: 'from {precio}', toca: 'Pick an edition to see its details', orig: 'Original' },
-  pt: { n: '{n} edições', desde: 'a partir de {precio}', toca: 'Escolha uma edição para ver os detalhes', orig: 'Original' },
-  de: { n: '{n} Editionen', desde: 'ab {precio}', toca: 'Wähle eine Edition, um ihre Details zu sehen', orig: 'Original' },
-  fr: { n: '{n} éditions', desde: 'à partir de {precio}', toca: 'Choisissez une édition pour voir sa fiche', orig: 'Original' },
-  it: { n: '{n} edizioni', desde: 'da {precio}', toca: "Scegli un'edizione per vedere la scheda", orig: 'Originale' }
+  es: { n: '{n} ediciones', desde: 'desde {precio}', toca: 'Elige una edición para ver su ficha', orig: 'Original', ver: 'Ver detalles' },
+  en: { n: '{n} editions', desde: 'from {precio}', toca: 'Pick an edition to see its details', orig: 'Original', ver: 'View details' },
+  pt: { n: '{n} edições', desde: 'a partir de {precio}', toca: 'Escolha uma edição para ver os detalhes', orig: 'Original', ver: 'Ver detalhes' },
+  de: { n: '{n} Editionen', desde: 'ab {precio}', toca: 'Wähle eine Edition, um ihre Details zu sehen', orig: 'Original', ver: 'Details ansehen' },
+  fr: { n: '{n} éditions', desde: 'à partir de {precio}', toca: 'Choisissez une édition pour voir sa fiche', orig: 'Original', ver: 'Voir les détails' },
+  it: { n: '{n} edizioni', desde: 'da {precio}', toca: "Scegli un'edizione per vedere la scheda", orig: 'Originale', ver: 'Vedi dettagli' }
 };
 const tf = (k, v = {}) => {
   const d = TXT_FAM[C.locale().slice(0, 2)] || TXT_FAM.en;
   return d[k].replace(/\{(\w+)\}/g, (_, x) => v[x]);
 };
+/* Portada corta: cada réplica es una foto con su nombre y su precio que lleva a su página (<id>.html).
+ * Los accesorios, que no tienen página, van en filas pequeñas con su botón de añadir. */
+function tile(p, corto) {
+  return `
+    <article class="card tile" id="p-${p.id}">
+      <a href="${p.id}.html" data-ver="${p.id}" aria-label="${C.esc(p.nombre + ', ' + C.money(p.pvp) + '. ' + tf('ver'))}">
+        <img src="img/${p.id}-1.webp" alt="" loading="lazy" decoding="async" width="1200" height="675">
+        <h4>${C.esc(corto || p.nombre)}</h4>
+        <p><span>${C.esc(C.money(p.pvp))}</span>${notaCorta(p.id)}</p>
+        <span class="tile-btn">${C.esc(tf('ver'))}</span>
+      </a>
+    </article>`;
+}
+function notaCorta(pid) {
+  const m = state.resenas && state.resenas.medias && state.resenas.medias[pid];
+  if (!m || !m.n) return '';
+  return ` <span class="tile-nota">★ ${C.esc(String(m.media).replace('.', C.locale().startsWith('en') ? '.' : ','))} (${m.n})</span>`;
+}
+function accFila(p) {
+  return `
+    <article class="card acc-fila" id="p-${p.id}">
+      <img src="img/${p.id}-1.webp" alt="" loading="lazy" decoding="async" width="1200" height="675">
+      <div><h4>${C.esc(p.nombre)}</h4><p>${C.esc(C.money(p.pvp))}${p.compatible ? ' · ' + C.esc(C.t(p.compatible)) : ''}</p></div>
+      ${state.abiertos ? `<button class="btn btn-serie btn-sm" type="button" data-add="${p.id}" aria-label="${C.esc(C.t('cat.anadir') + ': ' + p.nombre)}">${C.esc(C.t('ed.poner'))}</button>` : ''}
+    </article>`;
+}
+const conPagina = pid => { const p = state.cat && state.cat.productos.find(x => x.id === pid); return !!p && !p.accesorio; };
 const famSel = {};   // familia → versión abierta (se conserva entre repintados)
 const nombreCorto = (fam, p) => p.nombre.replace(fam.nombre, '').replace(/version/i, '').trim() || tf('orig');
 
 function familia(fam, g, tax) {
   const min = Math.min(...g.map(p => p.pvp));
-  const sel = famSel[fam.id];
   return `
-    <section class="familia" id="fam-${fam.id}" aria-labelledby="fam-t-${fam.id}" style="--cols:${fam.cols}">
-      <div class="fam-cab">
-        <h4 id="fam-t-${fam.id}">${C.esc(fam.nombre)}</h4>
-        <p>${C.esc(tf('n', { n: g.length }))} · ${C.esc(tf('desde', { precio: C.money(min) }))}</p>
-      </div>
-      <div class="fam-portada">
-        <img src="img/familia-${fam.id}.webp" alt="" loading="lazy" decoding="async">
-        <div class="fam-celdas">${g.map(p => `
-          <button type="button" class="fam-celda" data-fam="${fam.id}" data-ver="${p.id}" aria-pressed="${sel === p.id}" aria-controls="p-${p.id}">
-            <span class="fam-et"><b>${C.esc(nombreCorto(fam, p))}</b> ${C.esc(C.money(p.pvp))}</span>
-          </button>`).join('')}</div>
-      </div>
-      <p class="fam-toca"${sel ? ' hidden' : ''}>${C.esc(tf('toca'))}</p>
-      <div class="fam-ficha">${g.map(p => card(p, tax)).join('')}</div>
-    </section>`;
+    <div class="fam-cab" id="fam-${fam.id}">
+      <h4>${C.esc(fam.nombre)}</h4>
+      <p>${C.esc(tf('n', { n: g.length }))} · ${C.esc(tf('desde', { precio: C.money(min) }))}</p>
+    </div>
+    ${g.map(p => tile(p, nombreCorto(fam, p))).join('')}`;
 }
 
 /** Abre la ficha de una versión dentro de su familia. `ir`: desplazar hasta ella. */
@@ -364,21 +427,13 @@ function abrirVersion(pid, ir) {
 }
 
 function familiasListas(box) {
-  FAMILIAS.forEach(fam => {
-    const f = document.getElementById('fam-' + fam.id);
-    if (!f) return;
-    f.querySelectorAll('.fam-ficha > .card').forEach(c => { c.hidden = c.id !== 'p-' + famSel[fam.id]; });
-  });
-  box.querySelectorAll('.fam-celda').forEach(b => b.addEventListener('click', () => {
-    C.ev('familia_version', { pid: b.dataset.ver });
-    abrirVersion(b.dataset.ver, true);
-  }));
+  box.querySelectorAll('a[data-ver]').forEach(b => b.addEventListener('click', () => C.ev('familia_version', { pid: b.dataset.ver })));
 }
 
 /** Enlaces a #p-<id> (carrusel de la portada, forja cerrada): si es una versión de una familia, se abre su ficha. */
 function versionDelHash() {
   const m = /^#p-([a-z0-9-]+)$/.exec(location.hash);
-  if (m) abrirVersion(m[1], true);
+  if (m && conPagina(m[1])) location.href = m[1] + '.html';   // los enlaces antiguos a una ficha llevan ahora a su página
 }
 window.addEventListener('hashchange', versionDelHash);
 
@@ -515,12 +570,14 @@ function personalizar(pid, colores) {
   } });
 }
 
-function add(pid) {
+function add(pid, colores) {
   if (!state.abiertos) return;
   const prod = state.cat.productos.find(p => p.id === pid);
   if (!prod) return;
   const cart = C.loadCart();
-  cart.items.push(C.newItem(prod));
+  const it = C.newItem(prod);
+  if (colores) Object.assign(it.colores, colores);   // los elegidos en la portada
+  cart.items.push(it);
   C.saveCart(cart);
   C.ev('carrito', { pid, pvp: prod.pvp, n: cart.items.length });
   C.toast(C.t('cat.anadido', { nombre: prod.nombre }));
