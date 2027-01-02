@@ -2929,7 +2929,9 @@
   <link rel="stylesheet" href="css/styles.css?v=20270111">
   <link rel="stylesheet" href="css/forja.css?v=20270123">
   <link rel="preload" as="image" href="img/forja/puerta.webp?v=20270112" fetchpriority="high">
-  <script type="module" src="js/catalogo.js?v=20270123"></script>
+  <link rel="stylesheet" href="css/como.css?v=20270213">
+  <link rel="stylesheet" href="css/portada.css?v=20270213">
+  <script type="module" src="js/catalogo.js?v=20270213"></script>
 </head>
 <body data-meta="index">
   <a class="skip" href="#main" data-i18n="nav.saltar">Skip to content</a>
@@ -2982,54 +2984,6 @@
         <div id="placa" class="placa"></div>
     </section>
     <noscript><style>.puertas{display:none}.entrada .pc{visibility:visible!important}</style></noscript>
-
-    <section class="hero" data-view="catalogo">
-      <div class="wrap">
-        <p class="lead" data-i18n="hero.texto">In our forge, every replica is made to measure and in the colors you choose. It arrives ready to assemble, screw together and display: no sanding, no painting.</p>
-        <p class="nf-note"><span data-i18n="aviso.nf_corto">Non-functional PLA display prop · Not a toy (14+)</span> · <a href="faq.html#no-funcional" data-i18n="aviso.mas">More info</a></p>
-        <!-- "Cómo trabajamos": plegado por defecto para que en el móvil se vea el catálogo nada más entrar.
-             El texto sigue en la página (Google lo lee igual). -->
-        <details id="como" class="how">
-          <summary class="how-toggle"><span id="como-titulo" data-i18n="como.titulo">How we work</span></summary>
-          <div class="how-body">
-      <p class="lead" data-i18n="como.intro">Replicas designed to be built like a real object, not to keep you at the workbench for weeks.</p>
-      <ul class="how-grid">
-        <li class="how-item">
-          <h3 data-i18n="como.tornillos_t">Real screws</h3>
-          <p data-i18n="como.tornillos">Most parts join with real metric screws instead of glue. They hold firm, and you can take them apart whenever you like.</p>
-        </li>
-        <li class="how-item">
-          <h3 data-i18n="como.moviles_t">Removable parts</h3>
-          <p data-i18n="como.moviles">Removable display magazines and parts you can take out and put back. Made to be handled and displayed, not just looked at behind glass.</p>
-        </li>
-        <li class="how-item">
-          <h3 data-i18n="como.acabado_t">No sanding, no painting</h3>
-          <p data-i18n="como.acabado">It arrives with its final finish: the color comes from the filament you choose. No filler, no sandpaper, no airbrush. Unbox, build, display.</p>
-        </li>
-        <li class="how-item">
-          <h3 data-i18n="como.envejecer_t">Make it yours, if you want</h3>
-          <p data-i18n="como.envejecer">Into the battle-worn look? The parts take paint and weathering with no trouble: add wear, rust or trench mud to taste.</p>
-        </li>
-      </ul>
-      <h3 class="how-sub" data-i18n="como.pasos_titulo">From the forge to your shelf</h3>
-      <ol class="pillars">
-        <li class="pillar">
-          <h4 data-i18n="info.color_titulo">Your colors</h4>
-          <p data-i18n="info.color_texto">Choose the color of the key parts from the filament we have on the shelf right now.</p>
-        </li>
-        <li class="pillar">
-          <h4 data-i18n="info.plazo_titulo">Printed for you</h4>
-          <p data-i18n="info.plazo_texto">We start printing when your payment arrives. Ideal shipping time: about 2 weeks from then.</p>
-        </li>
-        <li class="pillar">
-          <h4 data-i18n="info.kit_titulo">Built by you</h4>
-          <p data-i18n="info.kit_texto">It arrives disassembled, like flat-pack furniture. Put it together in an evening.</p>
-        </li>
-      </ol>
-          </div>
-        </details>
-      </div>
-    </section>
 
     <section id="catalogo" class="wrap catalog" data-view="catalogo">
       <div class="catalog-head">
@@ -3106,6 +3060,14 @@
         <p id="rev-media" class="reviews-avg"></p>
         <div id="rev-lista" class="reviews-grid"></div>
       </section>
+      <!-- Cómo trabajamos: bloque al final de la portada, con enlace a su página -->
+      <section id="como" class="como-b" aria-labelledby="como-titulo">
+        <h3 class="collection-title" id="como-titulo" data-i18n="como.titulo">How we work</h3>
+        <p class="lead" data-i18n="hero.texto">In our forge, every replica is made to measure and in the colors you choose. It arrives ready to assemble, screw together and display: no sanding, no painting.</p>
+        <ol class="como-pasos"><li><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg><div><h3 data-i18n="info.color_titulo">Your colors</h3><p data-i18n="info.color_texto">Choose the color of the key parts from the filament we have on the shelf right now.</p></div></li><li><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l5 3V10l5 3V6l6 2v12z"/><path d="M8 17h2M13 17h2"/></svg><div><h3 data-i18n="info.plazo_titulo">Printed for you</h3><p data-i18n="info.plazo_texto">We start printing when your payment arrives. Ideal shipping time: about 2 weeks from then.</p></div></li><li><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><div><h3 data-i18n="info.kit_titulo">Built by you</h3><p data-i18n="info.kit_texto">It arrives disassembled, like flat-pack furniture. Put it together in an evening.</p></div></li></ol>
+        <a class="btn btn-block como-ver" href="how-we-work.html" data-i18n="como.ver">Step inside the forge</a>
+        <p class="nf-note"><span data-i18n="aviso.nf_corto">Non-functional PLA display prop · Not a toy (14+)</span> · <a href="faq.html#no-funcional" data-i18n="aviso.mas">More info</a></p>
+      </section>
     </section>
 
     <!-- Pedido: se muestra con #pedido -->
@@ -3124,11 +3086,14 @@
 
         <!-- Paso 1: total completo antes de pedir ningún dato -->
         <div id="paso-1" hidden>
-          <div id="resumen-1"></div>
-          <p class="hoy-nada"><strong id="pago-metodo-1"></strong></p>
-          <button id="btn-paso-2" class="btn btn-primary btn-block btn-lg" type="button" data-i18n="ped.continuar">Continue to shipping details</button>
+          <div class="ped-resumen">
+            <h3 class="ped-resumen-t" data-i18n="res.titulo_compra">Order summary</h3>
+            <div id="resumen-1"></div>
+            <p class="hoy-nada" hidden><strong id="pago-metodo-1"></strong></p>
+            <button id="btn-paso-2" class="btn btn-primary btn-block btn-lg" type="button" data-i18n="ped.continuar">Checkout</button>
+          </div>
           <div id="confianza" class="confianza"></div>
-          <button id="btn-compartir" class="btn btn-ghost btn-block" type="button" data-i18n="comp.boton">Send this build to a friend</button>
+          <button id="btn-compartir" class="btn btn-ghost btn-block" type="button"><svg class="ico-compartir" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg><span data-i18n="comp.boton">Send this build to a friend</span></button>
         </div>
 
         <form id="ped-form" novalidate hidden>
@@ -3325,6 +3290,7 @@
         <a href="privacidad.html" data-i18n="pie.privacidad">Privacy</a>
         <a href="condiciones.html" data-i18n="pie.condiciones">Terms</a>
         <a href="aviso-legal.html" data-i18n="pie.aviso_legal">Legal notice</a>
+        <a href="how-we-work.html" data-i18n="como.titulo">How we work</a>
         <a href="faq.html" data-i18n="pie.faq">FAQ</a>
         <a href="envios.html" data-i18n="pie.envios">Shipping</a>
         <a href="devoluciones.html" data-i18n="pie.devoluciones">Returns</a>
