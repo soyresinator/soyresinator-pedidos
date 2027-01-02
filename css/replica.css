@@ -1,0 +1,174 @@
+/* Soy Resinator · página de una réplica. Se carga después de styles.css y forja.css.
+   Móvil primero: foto a sangre, precio en su puerta y el siguiente paso siempre a mano (barra fija).
+   Sin cajas: las secciones se separan con aire y una línea de hierro. */
+
+.replica { padding-bottom: 32px; }
+.rp-miga { padding: 6px 16px 4px; max-width: 1180px; margin: 0 auto; }
+.rp-miga ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; font-size: .9rem; color: var(--muted); }
+.rp-miga li { display: inline-flex; align-items: center; min-height: 40px; }
+.rp-miga li + li::before { content: "/"; margin: 0 8px; color: var(--line); }
+.rp-miga a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.rp-miga a:hover { color: var(--text); }
+.rp-miga [aria-current] { color: var(--text); font-weight: 600; }
+
+/* Galería: fotos que se deslizan con el dedo */
+.rp-galeria { position: relative; background: #000; }
+.rp-fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 16 / 9; outline-offset: -2px; }
+.rp-fotos::-webkit-scrollbar { display: none; }
+.rp-fotos > * { flex: 0 0 100%; scroll-snap-align: start; }
+.rp-fotos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rp-medidas { display: block; background: #efebe2; cursor: zoom-in; }
+.rp-medidas img { object-fit: contain; }
+.rp-cuenta { position: absolute; right: 10px; bottom: 10px; margin: 0; padding: 4px 8px; background: rgba(17, 24, 27, .82); color: #EAEEEC; font-size: .8rem; font-variant-numeric: tabular-nums; border-radius: 2px; }
+.rp-galeria .badge { position: absolute; top: 10px; left: 10px; }
+.rp-3d { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 2px;
+  background: rgba(17, 24, 27, .86); color: #EAEEEC; font: 600 .95rem/1 "IBM Plex Sans", sans-serif; cursor: pointer; }
+.rp-3d b { padding: 3px 6px; background: #FF8A4A; color: #12191C; font-size: .8rem; line-height: 1; }
+.rp-3d:hover { background: #EAEEEC; color: #12191C; }
+.rp-3d:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.rp-col { display: flex; flex-direction: column; gap: 14px; }
+.rp-cab { padding-top: 16px; display: grid; gap: 6px; }
+.rp-cab h1 { margin: 0; font-size: clamp(2.8rem, 13vw, 4.4rem); line-height: .9; text-wrap: balance; }
+.rp-cab .rating-line { margin: 0; }
+.rp-cab .rating-line a { display: inline-flex; align-items: center; min-height: 32px; }
+.rp-cab .price-row { margin: 0; }
+.rp-cab .price { font-size: 2.3rem; line-height: 1; color: var(--text); }
+
+/* Ediciones del mismo modelo */
+.rp-eds { margin: 0 -16px; }
+.rp-eds-t { margin: 0 16px 8px; font-size: .9rem; color: var(--muted); }
+.rp-eds-fila { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 4px; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
+.rp-eds-fila::-webkit-scrollbar { display: none; }
+.rp-eds-fila a { flex: 0 0 132px; scroll-snap-align: start; display: grid; gap: 6px; color: var(--muted); text-decoration: none; font-size: .85rem; line-height: 1.25; padding-bottom: 6px; border-bottom: 3px solid transparent; }
+.rp-eds-fila img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; background: #000; opacity: .72; transition: opacity .2s ease; }
+.rp-eds-fila b { display: block; color: var(--text); font-weight: 600; }
+.rp-eds-fila a:hover img, .rp-eds-fila a[aria-current] img { opacity: 1; }
+.rp-eds-fila a[aria-current] { border-bottom-color: var(--brasa); color: var(--text); }
+.rp-eds-fila a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Bloque de compra */
+.rp-compra { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rp-envio { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.rp-envio label { font-size: .95rem; color: var(--muted); white-space: nowrap; }
+.rp-cuenta-p { margin: 0; display: grid; }
+.rp-cuenta-p > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rp-cuenta-p dt { color: var(--muted); font-size: 1rem; }
+.rp-cuenta-p dd { margin: 0; text-align: right; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-cuenta-p .rp-total { border-bottom: 0; padding-top: 14px; }
+.rp-cuenta-p .rp-total dt { color: var(--text); font-weight: 600; }
+.rp-cuenta-p .rp-total strong { font-size: 1.7rem; line-height: 1; font-weight: 600; }
+.rp-cuenta-p .rp-total small { display: block; margin-top: 4px; color: var(--muted); font-size: .85rem; }
+.rp-aduana { margin: -4px 0 0; font-size: .85rem; color: var(--muted); }
+.rp-compra .eta-line { font-size: 1rem; }
+.rp-compra .paleta { padding: 4px 0; min-height: 44px; }
+.rp-botones { display: grid; gap: 8px; }
+.rp-cta, .rp-botones .btn-primary { background: var(--cta); color: var(--on-cta) !important; border: 1px solid var(--cta-borde); min-height: 54px; font-size: 1.05rem; }
+.rp-cta:hover { background: var(--cta-hi); }
+.rp-cta:active { transform: translateY(1px); filter: brightness(.9); }
+.rp-compra .area-line { margin: 0; }
+.rp-compra .closed-inline { margin: 0; }
+
+/* Secciones de debajo */
+.rp-resto { gap: 0; margin-top: 28px; }
+.rp-sec { display: grid; gap: 12px; padding: 26px 0 22px; border-top: 1px solid var(--line); }
+.rp-sec h2 { margin: 0; font-size: 2rem; line-height: 1; text-wrap: balance; }
+.rp-desc { margin: 0; max-width: 68ch; }
+.rp-nota { margin: 0; font-size: .85rem; color: var(--muted); max-width: 68ch; }
+.rp-enlace { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold-hi); text-underline-offset: 4px; }
+
+/* Accesorios: un cuadro por cada uno, como las réplicas de la portada */
+.rp-cuadros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 10px; }
+.rp-cuadros li { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.rp-cuadros img, .rp-sin-foto { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
+.rp-sin-foto { display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--hierro); color: #8EA0A4; text-align: center; font: 600 1.25rem/1.05 "Grenze Gotisch", "Saira Condensed", serif; text-wrap: balance; }
+.rp-cuadros h3 { margin: 2px 0 0; font-size: 1.3rem; line-height: 1.05; text-wrap: balance; }
+.rp-cuadros p { margin: 0; font-size: .95rem; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.rp-cuadros .btn { width: 100%; margin-top: 2px; }
+.rp-cuadros .puesto img, .rp-cuadros .puesto .rp-sin-foto { outline: 3px solid var(--brasa); outline-offset: -3px; }
+.rp-quita { background: var(--brasa); color: #12191C !important; border: 1px solid transparent; font-weight: 600; }
+
+/* Qué trae el kit: plegado */
+.rp-sec-acord { padding: 0; }
+.rp-acord > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 72px; cursor: pointer; list-style: none; }
+.rp-acord > summary::-webkit-details-marker { display: none; }
+.rp-acord > summary h2 { margin: 0; font-size: 2rem; line-height: 1; }
+.rp-acord > summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 2px solid var(--gold-hi); border-bottom: 2px solid var(--gold-hi); transform: translateY(-3px) rotate(45deg); transition: transform .2s ease; }
+.rp-acord[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.rp-acord > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rp-acord .includes { gap: 8px; padding-bottom: 14px; }
+.rp-acord .includes li { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.rp-acord .nf-line { padding-bottom: 20px; }
+
+.rp-res-media { margin: 0; }
+.rp-res-fila { display: flex; gap: 22px; margin: 0 -16px; padding: 0 16px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+.rp-res-fila::-webkit-scrollbar { display: none; }
+.rp-res { flex: 0 0 82%; scroll-snap-align: start; display: grid; gap: 8px; align-content: start; padding-right: 22px; border-right: 1px solid var(--line); }
+.rp-res:last-child { border-right: 0; }
+.rp-res .review-text { font-size: 1.02rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; line-clamp: 9; overflow: hidden; cursor: pointer; }
+.rp-res .review-text.entera { display: block; cursor: auto; }
+
+.rp-faq details { border-bottom: 1px solid var(--line); }
+.rp-faq details:first-child { border-top: 1px solid var(--line); }
+.rp-faq summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; font-weight: 600; list-style: none; }
+.rp-faq summary::-webkit-details-marker { display: none; }
+.rp-faq summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--gold-hi); border-bottom: 2px solid var(--gold-hi); transform: translateY(-3px) rotate(45deg); transition: transform .2s ease; }
+.rp-faq details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.rp-faq summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rp-faq p { margin: 0 0 14px; color: var(--muted); max-width: 68ch; }
+
+.rp-mas { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
+.rp-mas::-webkit-scrollbar { display: none; }
+.rp-mas a { flex: 0 0 46%; scroll-snap-align: start; display: grid; gap: 6px; align-content: start; color: var(--muted); text-decoration: none; font-size: .9rem; line-height: 1.25; }
+.rp-mas img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #000; }
+.rp-mas b { display: block; color: var(--text); font: 600 1.25rem/1.05 "Grenze Gotisch", "Saira Condensed", serif; text-wrap: balance; }
+.rp-mas a:hover b { color: var(--gold-hi); }
+.rp-mas a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Barra fija: el siguiente paso, siempre a mano */
+.rp-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--hierro); border-top: 1px solid #2F3C41; color: #EAEEEC; }
+.rp-barra[hidden] { display: none; }
+.rp-barra p { flex: 1 1 auto; min-width: 0; margin: 0; display: grid; gap: 1px; font-size: .85rem; line-height: 1.25; }
+.rp-barra p b { font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-barra p span { color: #AEBBBD; font-variant-numeric: tabular-nums; }
+.rp-barra .btn { flex: none; min-height: 48px; padding: 8px 16px; font-size: 1rem; }
+body.con-rp-barra .site-footer { padding-bottom: 104px; }
+body.con-rp-barra .toast { bottom: 88px; }
+html.con-editor .rp-barra { display: none; }
+
+::selection { background: var(--brasa); color: #12191C; }
+
+/* Pantallas anchas: foto a la izquierda, compra a la derecha */
+@media (min-width: 900px) {
+  .rp-cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 40px; max-width: 1180px; margin: 0 auto; padding: 0 16px; align-items: start; }
+  .rp-cuerpo > .rp-galeria { position: relative; }
+  .rp-cuerpo > .rp-col { padding: 0; }
+  .rp-cuerpo > .rp-resto { grid-column: 1 / -1; }
+  .rp-cab { padding-top: 0; }
+  .rp-eds, .rp-mas, .rp-res-fila { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .rp-cuadros { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rp-res { flex-basis: 340px; }
+  .rp-mas a { flex-basis: 220px; }
+  .rp-barra { display: none !important; }
+  body.con-rp-barra .site-footer { padding-bottom: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .rp-eds-fila img, .rp-faq summary::after { transition: none; } }
+
+/* Página de accesorios */
+.rp-cuadros-acc { margin-top: 8px; padding-bottom: 40px; }
+.rp-cuadros-acc li { grid-template-rows: auto auto auto; }
+.rp-compat { color: var(--muted) !important; font-size: .85rem !important; line-height: 1.35; }
+@media (max-width: 639px) { .rp-cuadros-acc { grid-template-columns: minmax(0, 1fr); } .rp-cuadros-acc img { aspect-ratio: 16 / 9; } }
+
+/* Carrito en los botones de añadir; enlace discreto a las ediciones; ediciones como sección */
+.ico-carro { flex: none; margin-right: 8px; vertical-align: -4px; }
+.rp-eds-enlace { margin: 0; }
+.rp-eds-enlace a { display: inline-flex; align-items: center; min-height: 36px; color: var(--muted); font-size: .95rem; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.rp-eds-enlace a:hover { color: var(--text); }
+.rp-sec.rp-eds { scroll-margin-top: 12px; }
+.rp-sec.rp-eds { margin-left: 0; margin-right: 0; }
+.rp-sec.rp-eds .rp-eds-fila { margin: 0 -16px; gap: 10px; }
+.rp-sec.rp-eds .rp-eds-fila a { flex-basis: 44%; font-size: .95rem; }
+@media (min-width: 900px) { .rp-sec.rp-eds .rp-eds-fila { margin: 0; padding-left: 0; } .rp-sec.rp-eds .rp-eds-fila a { flex-basis: 200px; } }
+.rp-eds-btn { display: flex; align-items: center; justify-content: center; min-height: 36px; margin: 2px 0 8px; border: 1px solid var(--line); border-radius: 2px; color: var(--text); font-weight: 600; font-size: .85rem; }
+.rp-eds-fila a:hover .rp-eds-btn { border-color: var(--gold); }

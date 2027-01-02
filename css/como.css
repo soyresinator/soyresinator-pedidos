@@ -1,0 +1,37 @@
+/* «Cómo trabajamos»: bloque de la portada, casilla del catálogo y página propia */
+.como-pasos { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 16px; }
+.como-pasos li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; align-items: start; }
+.como-pasos svg { color: #FF8A4A; margin-top: 2px; }
+.como-pasos h3 { margin: 0; font: 600 1.05rem/1.3 "IBM Plex Sans", sans-serif; text-transform: none; letter-spacing: 0; }
+.como-pasos p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+@media (min-width: 800px) { .como-pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
+
+.como-b { order: 6; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.como-b .lead { margin: 0 0 20px; max-width: 62ch; }
+.como-b .nf-note { margin: 16px 0 0; }
+.como-ver { display: flex; align-items: center; justify-content: center; min-height: 50px; border: 1px solid var(--line); color: var(--text); font-weight: 600; max-width: 420px; }
+.como-ver:hover { border-color: var(--gold); }
+
+/* Casilla que ocupa el hueco de una fila impar: no es un producto */
+.tile-como { display: grid; align-content: center; justify-items: start; gap: 6px; padding: 16px; min-height: 100%; border: 1px dashed var(--line); color: var(--muted); text-decoration: none; font-size: .9rem; line-height: 1.3; }
+.tile-como-ico { display: flex; gap: 10px; color: #FF8A4A; margin-bottom: 6px; }
+.tile-como strong { color: var(--text); font: 600 1.5rem/1 "Grenze Gotisch", "Saira Condensed", serif; }
+.tile-como i { font-style: normal; font-size: 1.5rem; line-height: 1; color: #FF8A4A; margin-top: 4px; transition: transform .18s ease-out; }
+.tile-como:hover { border-color: var(--gold); } .tile-como:hover i { transform: translateX(4px); }
+
+/* Página */
+.como-pag { padding-bottom: 48px; max-width: 860px; }
+.como-miga { padding-top: 8px; } .como-miga a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: .9rem; text-underline-offset: 4px; }
+.como-pag .lead { max-width: 62ch; }
+.como-sec { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+.como-sec h2 { margin: 0 0 18px; font-size: 2rem; line-height: 1.05; text-wrap: balance; }
+.como-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.como-grid h3 { margin: 0 0 4px; font-size: 1.45rem; line-height: 1.1; }
+.como-grid p { margin: 0; color: var(--muted); line-height: 1.5; }
+@media (min-width: 700px) { .como-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; } }
+.como-gente { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 12px; }
+.como-gente li { display: grid; gap: 2px; padding-left: 14px; border-left: 2px solid #FF8A4A; }
+.como-gente strong { font: 600 1.5rem/1.1 "Grenze Gotisch", "Saira Condensed", serif; }
+.como-gente span { color: var(--muted); line-height: 1.5; }
+.como-pag .nf-note { margin-top: 32px; }
+.como-fin { margin: 20px 0 8px; max-width: 420px; } .como-dudas { color: var(--muted); }
