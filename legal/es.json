@@ -105,7 +105,7 @@
         "p": [
           "El precio de cada réplica es el mismo en todos los países.",
           "En los envíos a la Unión Europea, los precios incluyen el IVA.",
-          "En los envíos fuera de la Unión Europea, el precio que ves es el precio final de nuestra venta. La aduana del país de destino puede cobrar impuestos o tasas de importación al recibir el paquete. Esos importes corren a cargo del cliente.",
+          "En los envíos fuera de la Unión Europea, el precio que ves es el precio final de nuestra venta. La aduana del país de destino puede cobrar impuestos o tasas de importación al recibir el paquete. Esos importes corren a cargo del cliente. Excepción: en los envíos a Estados Unidos y Reino Unido, los aranceles e impuestos de importación los pagamos nosotros por adelantado y no hay nada que pagar al recibir el paquete.",
           "El envío depende del país y del tamaño del paquete: metemos las réplicas en el menor número de cajas posible y aplicamos la tarifa fija de Correos de tu país, que ves antes de enviar el pedido. Si tu país no tiene tarifa, el total va sin envío: te escribimos para ofrecerte la mejor opción."
         ]
       },
@@ -314,7 +314,7 @@
       {
         "h": "Aduanas e impuestos",
         "p": [
-          "Dentro de la Unión Europea, los precios incluyen IVA y no hay aduanas. Fuera de la UE, los impuestos y aranceles de importación corren a cargo del cliente al recibir el paquete."
+          "Dentro de la Unión Europea, los precios incluyen IVA y no hay aduanas. Fuera de la UE, los impuestos y aranceles de importación corren a cargo del cliente al recibir el paquete. Excepción: en los envíos a Estados Unidos y Reino Unido, los aranceles e impuestos de importación los pagamos nosotros por adelantado y no hay nada que pagar al recibir el paquete."
         ]
       },
       {

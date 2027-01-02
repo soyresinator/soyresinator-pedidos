@@ -105,7 +105,7 @@
         "p": [
           "Jede Replik kostet in allen Ländern gleich viel.",
           "Bei Lieferungen in die Europäische Union enthalten die Preise die Mehrwertsteuer.",
-          "Bei Lieferungen außerhalb der Europäischen Union ist der angezeigte Preis der Endpreis unseres Verkaufs. Der Zoll im Bestimmungsland kann bei der Ankunft Einfuhrsteuern oder -abgaben erheben. Diese trägt der Kunde.",
+          "Bei Lieferungen außerhalb der Europäischen Union ist der angezeigte Preis der Endpreis unseres Verkaufs. Der Zoll im Bestimmungsland kann bei der Ankunft Einfuhrsteuern oder -abgaben erheben. Diese trägt der Kunde. Ausnahme: Bei Sendungen in die USA und in das Vereinigte Königreich zahlen wir Einfuhrzölle und -steuern im Voraus; bei der Lieferung fällt nichts mehr an.",
           "Der Versand hängt vom Land und von der Paketgröße ab: Wir packen die Repliken in so wenige Kartons wie möglich und wenden den festen Correos-Tarif für dein Land an, den du vor dem Absenden der Bestellung siehst. Hat dein Land keinen Tarif, enthält die Summe keinen Versand: Wir melden uns mit der besten Option."
         ]
       },
@@ -314,7 +314,7 @@
       {
         "h": "Zoll und Steuern",
         "p": [
-          "Innerhalb der Europäischen Union enthalten die Preise die Mehrwertsteuer und es fallen keine Zollgebühren an. Außerhalb der EU trägt der Kunde Einfuhrsteuern und Zölle bei der Ankunft."
+          "Innerhalb der Europäischen Union enthalten die Preise die Mehrwertsteuer und es fallen keine Zollgebühren an. Außerhalb der EU trägt der Kunde Einfuhrsteuern und Zölle bei der Ankunft. Ausnahme: Bei Sendungen in die USA und in das Vereinigte Königreich zahlen wir Einfuhrzölle und -steuern im Voraus; bei der Lieferung fällt nichts mehr an."
         ]
       },
       {

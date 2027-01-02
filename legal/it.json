@@ -105,7 +105,7 @@
         "p": [
           "Ogni replica ha lo stesso prezzo in tutti i paesi.",
           "Per le spedizioni nell'Unione europea, i prezzi includono l'IVA.",
-          "Per le spedizioni fuori dall'Unione europea, il prezzo indicato è il prezzo finale della nostra vendita. La dogana del paese di destinazione può applicare imposte o dazi di importazione all'arrivo del pacco. Tali importi sono a carico del cliente.",
+          "Per le spedizioni fuori dall'Unione europea, il prezzo indicato è il prezzo finale della nostra vendita. La dogana del paese di destinazione può applicare imposte o dazi di importazione all'arrivo del pacco. Tali importi sono a carico del cliente. Eccezione: per le spedizioni negli Stati Uniti e nel Regno Unito paghiamo noi in anticipo dazi e tasse d'importazione; non c'è nulla da pagare alla consegna.",
           "La spedizione dipende dal paese e dalle dimensioni del pacco: mettiamo le repliche nel minor numero di scatole possibile e applichiamo la tariffa fissa di Correos per il tuo paese, che vedi prima di inviare l'ordine. Se il tuo paese non ha una tariffa, il totale è senza spedizione: ti contattiamo per offrirti l'opzione migliore."
         ]
       },
@@ -314,7 +314,7 @@
       {
         "h": "Dogana e tasse",
         "p": [
-          "Nell'Unione europea i prezzi includono l'IVA e non ci sono dogane. Fuori dall'UE, tasse e dazi di importazione sono a carico del cliente all'arrivo."
+          "Nell'Unione europea i prezzi includono l'IVA e non ci sono dogane. Fuori dall'UE, tasse e dazi di importazione sono a carico del cliente all'arrivo. Eccezione: per le spedizioni negli Stati Uniti e nel Regno Unito paghiamo noi in anticipo dazi e tasse d'importazione; non c'è nulla da pagare alla consegna."
         ]
       },
       {

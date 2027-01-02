@@ -105,7 +105,7 @@
         "p": [
           "O preço de cada réplica é o mesmo em todos os países.",
           "Nos envios para a União Europeia, os preços incluem o IVA.",
-          "Nos envios para fora da União Europeia, o preço que você vê é o preço final da nossa venda. A alfândega do país de destino pode cobrar impostos ou taxas de importação ao receber o pacote. Esses valores ficam por conta do cliente.",
+          "Nos envios para fora da União Europeia, o preço que você vê é o preço final da nossa venda. A alfândega do país de destino pode cobrar impostos ou taxas de importação ao receber o pacote. Esses valores ficam por conta do cliente. Exceção: nos envios para os Estados Unidos e o Reino Unido, pagamos antecipadamente os impostos e taxas de importação, e não há nada a pagar ao receber o pacote.",
           "O envio depende do país e do tamanho do pacote: colocamos as réplicas no menor número de caixas possível e aplicamos a tarifa fixa da Correos para o seu país, que você vê antes de enviar o pedido. Se o seu país não tiver tarifa, o total vai sem envio: entramos em contato para oferecer a melhor opção."
         ]
       },
@@ -314,7 +314,7 @@
       {
         "h": "Alfândega e impostos",
         "p": [
-          "Dentro da União Europeia, os preços incluem IVA e não há alfândega. Fora da UE, os impostos e taxas de importação ficam a cargo do cliente na chegada."
+          "Dentro da União Europeia, os preços incluem IVA e não há alfândega. Fora da UE, os impostos e taxas de importação ficam a cargo do cliente na chegada. Exceção: nos envios para os Estados Unidos e o Reino Unido, pagamos antecipadamente os impostos e taxas de importação, e não há nada a pagar ao receber o pacote."
         ]
       },
       {

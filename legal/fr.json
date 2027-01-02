@@ -105,7 +105,7 @@
         "p": [
           "Chaque réplique coûte le même prix dans tous les pays.",
           "Pour les livraisons dans l'Union européenne, les prix incluent la TVA.",
-          "Pour les livraisons hors de l'Union européenne, le prix affiché est le prix final de notre vente. La douane du pays de destination peut percevoir des taxes ou droits d'importation à l'arrivée du colis. Ces montants sont à la charge du client.",
+          "Pour les livraisons hors de l'Union européenne, le prix affiché est le prix final de notre vente. La douane du pays de destination peut percevoir des taxes ou droits d'importation à l'arrivée du colis. Ces montants sont à la charge du client. Exception : pour les envois vers les États-Unis et le Royaume-Uni, nous payons d'avance les droits et taxes d'importation ; il n'y a rien à régler à la livraison.",
           "La livraison dépend du pays et de la taille du colis : nous mettons les répliques dans le moins de cartons possible et appliquons le tarif fixe de Correos pour ton pays, que tu vois avant d'envoyer la commande. Si ton pays n'a pas de tarif, le total est sans livraison : nous te contactons pour te proposer la meilleure option."
         ]
       },
@@ -314,7 +314,7 @@
       {
         "h": "Douanes et taxes",
         "p": [
-          "Dans l'Union européenne, les prix incluent la TVA et il n'y a pas de douane. Hors UE, les taxes et droits d'importation sont à la charge du client à la réception."
+          "Dans l'Union européenne, les prix incluent la TVA et il n'y a pas de douane. Hors UE, les taxes et droits d'importation sont à la charge du client à la réception. Exception : pour les envois vers les États-Unis et le Royaume-Uni, nous payons d'avance les droits et taxes d'importation ; il n'y a rien à régler à la livraison."
         ]
       },
       {
